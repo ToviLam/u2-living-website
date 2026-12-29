@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>U2 Living — B2B Furniture Sourcing &amp; Trade Portal (Mockup v2)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Stakeholder Demo Mode Switcher (hideable for clean v3 deliverables screenshots) -->
+  <div id="demoBar" class="demo-bar" role="region" aria-label="Stakeholder preview switcher">
+    <div class="demo-bar-inner">
+      <div class="demo-bar-label">
+        <span class="demo-dot" aria-hidden="true"></span>
+        <span id="demoLabelText">Stakeholder View Mode</span>
+      </div>
+      <div class="mode-pills" id="modePills"></div>
+      <button type="button" class="demo-hide-btn" id="hideDemoBtn">Hide Bar (Screenshots)</button>
+    </div>
+  </div>
+  <button type="button" id="restoreDemoBtn" class="demo-restore-btn">Show View Switcher</button>
+
+  <!-- Main Sticky Navigation -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="U2 Living Home">
+        <span class="brand-mark">U2</span>
+        <span class="brand-text">
+          <span class="brand-name">U2 LIVING</span>
+          <span class="brand-sub">Hong Kong Export Trade</span>
+        </span>
+      </button>
+
+      <nav class="nav-links" id="desktopNav" aria-label="Primary navigation"></nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language selector"></div>
+        <div id="headerCtas" style="display:flex;align-items:center;gap:8px;"></div>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"></nav>
+  </header>
+
+  <!-- Active View Mode Context Strip -->
+  <div id="modeBanner" class="mode-context-banner"></div>
+
+  <!-- Main Application Viewport -->
+  <main id="app" tabindex="-1"></main>
+
+  <!-- Footer -->
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <!-- Backdrop -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Quote Drawer (Trade Mode) -->
+  <aside id="quoteDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="quoteDrawerTitle">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:2px;">Phase 2 · Draft RFQ</div>
+        <h3 id="quoteDrawerTitle">Draft Container Quote (Q-2704)</h3>
+      </div>
+      <button type="button" class="icon-close" id="closeQuoteBtn" aria-label="Close quote drawer">✕</button>
+    </div>
+    <div id="quoteDrawerBody" class="drawer-body"></div>
+    <div id="quoteDrawerFoot" class="drawer-foot"></div>
+  </aside>
+
+  <!-- 6-Digit Email OTP Sign-In Modal -->
+  <div id="otpModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="otpModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:2px;">Passwordless Trade Access</div>
+        <h3 id="otpModalTitle">Sign In with 6-Digit Email Code</h3>
+      </div>
+      <button type="button" class="icon-close" id="closeOtpBtn" aria-label="Close sign-in modal">✕</button>
+    </div>
+    <div id="otpModalBody" class="modal-body"></div>
+  </div>
+
+  <!-- Legal / Privacy Modal -->
+  <div id="legalModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:2px;">Compliance &amp; Governance</div>
+        <h3 id="legalModalTitle">Privacy Policy &amp; Terms of Trade</h3>
+      </div>
+      <button type="button" class="icon-close" id="closeLegalBtn" aria-label="Close legal modal">✕</button>
+    </div>
+    <div id="legalModalBody" class="modal-body"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
