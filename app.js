@@ -72,7 +72,36 @@
     // OTP Sign-In Modal
     otpStep: 1,
     otpEmail: "buying@pacifichome.example",
-    otpCode: ""
+    otpCode: "",
+
+    // CIFF Guangzhou fair.u2living.com Booth App State
+    fair: {
+      crmOption: "a", // "a" (Lean Supabase) | "b" (+ HubSpot CRM) | "c" (+ WeCom Hybrid)
+      tier: "A",
+      ocrIdx: 0,
+      name: "",
+      company: "",
+      country: "",
+      email: "",
+      whatsapp: "",
+      cats: ["Sofa", "Dining"],
+      notes: "",
+      lastRecap: null,
+      leads: [
+        { id: "CIFF-041", name: "Liam O'Connor", company: "Harbour Living Pty Ltd", country: "Australia", email: "liam@harbourliving.example", tier: "A", cats: ["Sofa", "Bed"], vol: "16+ containers/yr", status: "Approved · Portal Active", time: "10:42 AM" },
+        { id: "CIFF-042", name: "Sofia Alvarez", company: "Casa Moderna Chile", country: "Chile", email: "salvarez@casamoderna.example", tier: "A", cats: ["Dining", "U2 Outdoor"], vol: "5–15 containers/yr", status: "Pending 6 PM Huddle", time: "11:18 AM" },
+        { id: "CIFF-043", name: "Henrik Lind", company: "Nordic Home Direct", country: "UK / EU", email: "hlind@nordichome.example", tier: "B", cats: ["Sofa"], vol: "5–15 containers/yr", status: "Pending 6 PM Huddle", time: "01:05 PM" }
+      ]
+    },
+
+    // LinkedIn -> Website -> Analytics Go/Kill Animated Video Player State
+    video: {
+      scene: 0,       // 0..3
+      playing: true,
+      elapsed: 0,     // 0..280 (tenths of a second = 28s total)
+      timer: null,
+      scenario: "stop" // "keep" | "stop" (Scene 4 interactive toggle!)
+    }
   };
 
   // Safe HTML escaping
@@ -190,18 +219,20 @@
     bar.classList.toggle("hidden", state.demoBarHidden);
     restore.classList.toggle("visible", state.demoBarHidden);
     restore.textContent = t("showDemo");
-    document.getElementById("demoLabelText").textContent = t("demoLabel");
-    document.getElementById("hideDemoBtn").textContent = t("hideDemo");
+    document.getElementById("demoLabelText").textContent = "DEMO";
+    document.getElementById("hideDemoBtn").textContent = "Hide";
 
     const modes = [
-      { id: "public-a", label: t("modeA"), cls: "" },
-      { id: "public-b", label: t("modeB"), cls: "" },
-      { id: "public-c", label: t("modeC"), cls: "" },
-      { id: "trade", label: t("modeTrade"), cls: "trade-pill" }
+      { id: "public-a", label: "Option A · Collections", title: t("modeA"), cls: "" },
+      { id: "public-b", label: "Option B · Moods", title: t("modeB"), cls: "" },
+      { id: "public-c", label: "Option C · Editorial", title: t("modeC"), cls: "" },
+      { id: "trade", label: "Trade Portal + Filler", title: t("modeTrade"), cls: "trade-pill" }
     ];
     document.getElementById("modePills").innerHTML = modes.map(m =>
-      `<button type="button" class="mode-pill ${m.cls} ${state.mode === m.id ? "active" : ""}" data-mode="${m.id}">${esc(m.label)}</button>`
-    ).join("");
+      `<button type="button" class="mode-pill ${m.cls} ${state.mode === m.id && state.route !== "fair" && state.route !== "linkedin-video" ? "active" : ""}" data-mode="${m.id}" title="${esc(m.title)}">${esc(m.label)}</button>`
+    ).join("") +
+    `<button type="button" class="mode-pill ${state.route === "fair" ? "active" : ""}" data-route="fair" style="border-color:#B4553E;" title="CIFF Guangzhou Offline Booth Lead Capture App">🎪 fair.u2living.com</button>` +
+    `<button type="button" class="mode-pill ${state.route === "linkedin-video" ? "active" : ""}" data-route="linkedin-video" style="border-color:#3E6B52;" title="Playable Explainer: LinkedIn Ads → Website Analytics → Keep/Stop Rule">▶ LinkedIn → Analytics Video</button>`;
   }
 
   function renderHeader() {
@@ -1214,6 +1245,8 @@
                       <div><strong>MOQ Check:</strong> ${qs.moqIssues.map(m => `${esc(m.sku)} (${m.qty}/${m.moq})`).join(", ")} currently below standard MOQ.</div>
                     </div>
                   ` : ""}
+
+                  ${renderContainerFillerPanel(qs)}
                 </div>
               </div>
 
@@ -1288,7 +1321,54 @@
     `;
   }
 
-  // QUOTE DRAWER (with 40HQ CBM Meter, Multi-Port Shenzhen/Ningbo Warning & MOQ Validation)
+  // SMART CONTAINER-FILLER ENGINE (Matches same FOB port & fills unused 40HQ CBM!)
+  function getFillerSuggestions(qs) {
+    const remaining = CBM_40HQ - qs.totalCbm;
+    if (remaining < 1.5) return [];
+    const targetPort = qs.ports.includes("FOB Shenzhen") ? "FOB Shenzhen" : (qs.ports[0] || "FOB Shenzhen");
+    const candidates = DATA.products.filter(p => p.isFiller && p.port === targetPort);
+    const out = [];
+    for (const p of candidates) {
+      const maxFit = Math.floor((remaining * 0.92) / p.cbm);
+      if (maxFit < 4) continue;
+      // Pick clean carton-friendly batch up to maxFit (prefer MOQ or half remaining CBM)
+      const ideal = Math.min(maxFit, Math.max(p.moq, Math.floor((remaining * 0.48) / p.cbm)));
+      const qty = Math.max(4, Math.floor(ideal / 4) * 4);
+      const addCbm = qty * p.cbm;
+      const unitPrice = getUnitPrice(p, qty);
+      const addUsd = qty * unitPrice;
+      const newPct = Math.min(100, Math.round(((qs.totalCbm + addCbm) / CBM_40HQ) * 100));
+      out.push({ p, qty, addCbm, addUsd, newPct });
+    }
+    return out;
+  }
+
+  function renderContainerFillerPanel(qs) {
+    const suggestions = getFillerSuggestions(qs);
+    if (!suggestions.length) return "";
+    const remaining = (CBM_40HQ - qs.totalCbm).toFixed(1);
+    const portLabel = suggestions[0].p.port;
+    return `
+      <div class="filler-panel">
+        <div class="filler-panel-head">
+          <span>💡 Smart Container-Filler (${remaining} CBM unused · ${esc(portLabel)})</span>
+          <span class="badge badge-sage">Zero Extra Sea Freight</span>
+        </div>
+        <div class="xs muted" style="margin-bottom:6px;">Top up unused space in this 40HQ with compact same-port bestsellers to lower landed freight per unit:</div>
+        ${suggestions.map(s => `
+          <div class="filler-row">
+            <div class="filler-row-info">
+              <strong>${esc(s.p.sku)} · ${esc(s.p.name)}</strong><br>
+              <span class="muted">${s.p.cbm} CBM/pc · +${s.qty} pcs = <strong>+${s.addCbm.toFixed(1)} CBM</strong> (→ ${s.newPct}% fill) · <strong>+$${s.addUsd.toLocaleString()} FOB</strong></span>
+            </div>
+            <button type="button" class="btn btn-sage btn-sm" data-add-filler="${s.p.id}" data-filler-qty="${s.qty}">+ Add ${s.qty}</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // QUOTE DRAWER (with 40HQ CBM Meter, Multi-Port Warning, MOQ Check & Live Smart Container-Filler!)
   function renderQuoteDrawer() {
     const body = document.getElementById("quoteDrawerBody");
     const foot = document.getElementById("quoteDrawerFoot");
@@ -1309,6 +1389,8 @@
         <div class="cbm-bar-track"><div class="cbm-bar-fill ${qs.overCapacity ? "over" : ""}" style="width:${qs.fillPct}%"></div></div>
         ${qs.overCapacity ? `<div class="xs" style="color:var(--terracotta);font-weight:600;">Exceeds 1× 40HQ (${CBM_40HQ} CBM) — split into ${Math.ceil(qs.totalCbm / CBM_40HQ)} containers.</div>` : `<div class="xs muted">${(CBM_40HQ - qs.totalCbm).toFixed(2)} CBM remaining in current 40HQ.</div>`}
       </div>
+
+      ${renderContainerFillerPanel(qs)}
 
       ${qs.isMultiPort ? `
         <div class="alert-box alert-warn" style="margin-bottom:14px;">
@@ -1554,9 +1636,411 @@
     startCarouselTimer();
   }
 
+  // =========================================================================
+  // CIFF GUANGZHOU BOOTH APP (fair.u2living.com — Interactive Demo!)
+  // =========================================================================
+  function renderFairApp() {
+    const f = state.fair;
+    const crmMeta = {
+      a: { title: "Option A — Lean Native (Supabase + Resend)", cost: "~HKD 2K–4K total", desc: "Captures directly into U2's Supabase fair_leads table + instant 60-sec Resend recap + 1-click Trade Portal approval + CSV export. Zero new SaaS subscriptions." },
+      b: { title: "Option B — Fair App + HubSpot / Pipedrive CRM", cost: "HubSpot Free: HKD 0 · Starter: ~HKD 120–200/rep/mo", desc: "Auto-syncs every scanned lead via webhook into HubSpot/Pipedrive Deal Stages (Met → Swatch Sent → Portal Active → RFQ → PI → Won) with rep reminders." },
+      c: { title: "Option C — WeCom (企业微信) + SCRM Hybrid", cost: "WeCom Core: Free · Optional SCRM: HKD 3.3K–13K/yr", desc: "Company-owned WeCom QR for Mainland buying offices so contacts stay owned by U2 Living even if a sales rep leaves, paired with Option A/B for overseas buyers." }
+    }[f.crmOption];
+
+    return `
+      <section class="section-tight">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:22px;">
+            <div class="section-head-copy">
+              <div class="eyebrow">Decoupled Subdomain · CIFF Guangzhou (Thu 18 – Sun 21 Mar 2027)</div>
+              <h1 style="font-size:clamp(1.75rem,3vw,2.45rem);"><code>fair.u2living.com</code> — 3-Second Booth Lead Capture</h1>
+              <p class="muted" style="margin-top:6px;">Works offline on flaky exhibition hall Wi-Fi. Snap a buyer's business card or WeChat QR → AI extracts details → buyer gets a branded recap in 60 seconds → U2 Living approves Tier A/B Trade Portal logins at the 6:00 PM booth huddle.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-route="home">← Back to Main Site</button>
+          </div>
+
+          <div class="fair-grid">
+            <!-- Left: Realistic Mobile Booth Rep PWA -->
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <div class="phone-top">
+                  <div>
+                    <div style="font-family:var(--font-serif);font-weight:700;font-size:0.95rem;">fair.u2living.com</div>
+                    <div style="font-size:0.68rem;color:#CFC6B9;">CIFF Guangzhou · Hall 10.2 Booth</div>
+                  </div>
+                  <span class="offline-pill">● Offline Ready</span>
+                </div>
+                <div class="phone-body">
+                  <button type="button" class="btn btn-dark" style="width:100%;margin-bottom:12px;" id="fairOcrDemoBtn">
+                    📷 Demo AI Scan: Business Card / WeChat QR
+                  </button>
+
+                  <div class="field" style="margin-bottom:9px;">
+                    <label for="fairName">Buyer Name *</label>
+                    <input id="fairName" class="input" type="text" placeholder="Tap Demo AI Scan above or type..." value="${esc(f.name)}">
+                  </div>
+                  <div class="form-grid" style="gap:8px;">
+                    <div class="field" style="margin-bottom:9px;">
+                      <label for="fairCompany">Company *</label>
+                      <input id="fairCompany" class="input" type="text" placeholder="Company" value="${esc(f.company)}">
+                    </div>
+                    <div class="field" style="margin-bottom:9px;">
+                      <label for="fairCountry">Country</label>
+                      <input id="fairCountry" class="input" type="text" placeholder="e.g. Australia" value="${esc(f.country)}">
+                    </div>
+                  </div>
+                  <div class="form-grid" style="gap:8px;">
+                    <div class="field" style="margin-bottom:9px;">
+                      <label for="fairEmail">Work Email *</label>
+                      <input id="fairEmail" class="input" type="email" placeholder="buyer@company.com" value="${esc(f.email)}">
+                    </div>
+                    <div class="field" style="margin-bottom:9px;">
+                      <label for="fairWa">WhatsApp / WeChat</label>
+                      <input id="fairWa" class="input" type="text" placeholder="+61 ..." value="${esc(f.whatsapp)}">
+                    </div>
+                  </div>
+
+                  <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">Lead Priority Tag</div>
+                  <div class="tier-selector">
+                    <button type="button" class="tier-btn ${f.tier === "A" ? "active-a" : ""}" data-fair-tier="A">🔥 A · Hot</button>
+                    <button type="button" class="tier-btn ${f.tier === "B" ? "active-b" : ""}" data-fair-tier="B">★ B · Warm</button>
+                    <button type="button" class="tier-btn ${f.tier === "C" ? "active-c" : ""}" data-fair-tier="C">○ C · Browse</button>
+                  </div>
+
+                  <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">Categories Viewed (Official U2 Tree)</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+                    ${["Sofa", "Bed", "Dining", "U2 Outdoor"].map(c => `
+                      <label class="check-card" style="padding:6px 8px;font-size:0.78rem;">
+                        <input type="checkbox" name="fairCats" value="${c}" ${f.cats.includes(c) ? "checked" : ""}>
+                        <span>${c}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+
+                  <div class="field" style="margin-bottom:10px;">
+                    <label for="fairNotes">Quick Rep Note (Voice-to-Text)</label>
+                    <input id="fairNotes" class="input" type="text" placeholder="e.g. Wants 2x 40HQ Bono + SleepMaster fillers" value="${esc(f.notes)}">
+                  </div>
+
+                  <button type="button" class="btn btn-primary" style="width:100%;" id="fairSaveBtn">
+                    Save Lead &amp; Send 60-Sec Buyer Recap →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Live CRM Switcher, 60-Sec Recap Preview & 6 PM Huddle Queue -->
+            <div style="display:flex;flex-direction:column;gap:18px;">
+              <!-- CRM Option Comparison Switcher -->
+              <div class="card">
+                <div class="card-body">
+                  <div class="eyebrow">Compare CIFF CRM Options</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <button type="button" class="btn btn-sm ${f.crmOption === "a" ? "btn-sage" : "btn-outline"}" data-fair-crm="a">Option A · Lean Native</button>
+                    <button type="button" class="btn btn-sm ${f.crmOption === "b" ? "btn-primary" : "btn-outline"}" data-fair-crm="b">Option B · + HubSpot CRM</button>
+                    <button type="button" class="btn btn-sm ${f.crmOption === "c" ? "btn-dark" : "btn-outline"}" data-fair-crm="c">Option C · + WeCom Hybrid</button>
+                  </div>
+                  <div class="alert-box alert-info" style="margin:0;">
+                    <span>🔌</span>
+                    <div>
+                      <strong>${esc(crmMeta.title)}</strong> · <span class="badge badge-sage">${esc(crmMeta.cost)}</span>
+                      <div class="xs muted" style="margin-top:4px;">${esc(crmMeta.desc)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Instant 60-Second Recap Preview -->
+              ${f.lastRecap ? `
+                <div class="card" style="border-left:4px solid var(--sage);">
+                  <div class="card-body">
+                    <span class="badge badge-sage" style="margin-bottom:6px;">✓ Sent Automatically Within 60 Seconds</span>
+                    <h3 style="margin-bottom:4px;">Buyer Recap Preview → ${esc(f.lastRecap.name)} (${esc(f.lastRecap.company)})</h3>
+                    <p class="xs muted" style="margin-bottom:6px;">To: ${esc(f.lastRecap.email)} · Synced via ${esc(crmMeta.title)}</p>
+                    <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:0.82rem;">
+                      “Thank you for visiting <strong>U2 Living</strong> at CIFF Guangzhou! We noted your interest in <strong>${esc(f.lastRecap.cats.join(", "))}</strong>. Our HK trade desk is reviewing your account for private Trade Portal access (full SKUs, 40HC loading &amp; FOB pricing) and will follow up within 24 hours.”
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+
+              <!-- Live Booth Leads & 6 PM Huddle Queue -->
+              <div class="card">
+                <div class="card-body">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <div>
+                      <div class="eyebrow" style="margin-bottom:2px;">Supabase <code>fair_leads</code> · Today's Captures (${f.leads.length})</div>
+                      <h3>Daily 6:00 PM Booth Huddle Approval Queue</h3>
+                    </div>
+                    <span class="badge badge-warm">Zero Lost Business Cards</span>
+                  </div>
+                  ${f.leads.map((ld, idx) => `
+                    <div class="fair-lead-row">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span class="badge ${ld.tier === "A" ? "badge-terracotta" : ld.tier === "B" ? "badge-warn" : "badge-warm"}">Tier ${esc(ld.tier)}</span>
+                          <strong>${esc(ld.name)}</strong> · ${esc(ld.company)} <span class="xs muted">(${esc(ld.country)})</span>
+                        </div>
+                        <div class="xs muted" style="margin-top:3px;">${esc(ld.email)} · Interested: <strong>${esc(ld.cats.join(", "))}</strong> · ${esc(ld.time)}</div>
+                      </div>
+                      <div>
+                        ${ld.status.startsWith("Approved")
+                          ? `<span class="badge badge-sage">✓ ${esc(ld.status)}</span>`
+                          : `<button type="button" class="btn btn-sage btn-sm" data-fair-approve="${idx}">1-Click Approve → Portal</button>`}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // =========================================================================
+  // INTERACTIVE ANIMATED VIDEO: LinkedIn Ad -> Website -> Analytics Go/Kill
+  // =========================================================================
+  const VIDEO_SCENES = [
+    { id: 0, label: "1. LinkedIn Ad (UTM)", start: 0, end: 70 },
+    { id: 1, label: "2. Website Capture", start: 70, end: 140 },
+    { id: 2, label: "3. Analytics Proof", start: 140, end: 210 },
+    { id: 3, label: "4. Keep or STOP Rule", start: 210, end: 280 }
+  ];
+
+  function stopVideoTimer() {
+    if (state.video.timer) {
+      clearInterval(state.video.timer);
+      state.video.timer = null;
+    }
+  }
+
+  function startVideoTimer() {
+    stopVideoTimer();
+    if (state.route !== "linkedin-video" || !state.video.playing) return;
+    state.video.timer = setInterval(() => {
+      state.video.elapsed += 2; // 200ms ticks
+      if (state.video.elapsed >= 280) state.video.elapsed = 0;
+      const nextScene = Math.min(3, Math.floor(state.video.elapsed / 70));
+      const fill = document.getElementById("videoProgressFill");
+      if (fill) fill.style.width = ((state.video.elapsed / 280) * 100).toFixed(1) + "%";
+      const timeEl = document.getElementById("videoTimeLabel");
+      if (timeEl) timeEl.textContent = `0:${String(Math.floor(state.video.elapsed / 10)).padStart(2, "0")} / 0:28`;
+      if (nextScene !== state.video.scene) {
+        state.video.scene = nextScene;
+        updateVideoSceneDom();
+      }
+    }, 200);
+  }
+
+  function renderVideoSceneHtml() {
+    const s = state.video.scene;
+    if (s === 0) {
+      return `
+        <div class="video-scene">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-terracotta">Scene 1 of 4 · LinkedIn Targeting &amp; UTM Link</span>
+            <span class="xs" style="color:#CFC6B9;">Honest baseline: U2 LinkedIn = 24 followers → targeted ads reach real buyers immediately (optional test)</span>
+          </div>
+          <div class="li-video-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="brand-mark" style="width:36px;height:36px;font-size:0.95rem;">U2</span>
+                <div>
+                  <div style="font-weight:700;font-size:0.92rem;">U2 Living (Hong Kong) · <span style="color:#0A66C2;">Promoted</span></div>
+                  <div class="xs muted">Targeted strictly to: Furniture Buyer · Category Manager · Import Director (AU / UK / EU / Chile)</div>
+                </div>
+              </div>
+              <span class="badge badge-sage">0 SKUs / Prices Shown</span>
+            </div>
+            <p class="small" style="margin-bottom:12px;">2027 Retail Living Trends: Warm bouclé modulars, UL 350 lb motion recliners &amp; 4-stage Dongguan QC. To protect partner margins, full SKUs &amp; FOB pricing stay private inside our verified Trade Portal.</p>
+            <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+              <div class="img-frame" style="border-radius:8px;aspect-ratio:16/10;"><img src="assets/hero-terracotta-modular.jpg" alt="Trend 1"></div>
+              <div class="img-frame" style="border-radius:8px;aspect-ratio:16/10;"><img src="assets/hero-curved-boucle.jpg" alt="Trend 2"></div>
+              <div class="img-frame" style="border-radius:8px;aspect-ratio:16/10;"><img src="assets/dining-mari.webp" alt="Trend 3"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div>
+                <div class="xs muted">Tracked Click Destination (Automatic UTM Attribution):</div>
+                <div class="utm-pill">u2living.com/apply?utm_source=linkedin&amp;utm_campaign=ciff27_sofa</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-video-scene="1">Buyer Clicks Ad →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (s === 1) {
+      return `
+        <div class="video-scene">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-terracotta">Scene 2 of 4 · Buyer Lands on u2living.com &amp; UTM Saved Automatically</span>
+            <span class="xs" style="color:#CFC6B9;">Every click &amp; trade application records its exact source in Supabase</span>
+          </div>
+          <div class="grid-2" style="max-width:860px;margin:0 auto;align-items:center;">
+            <div class="card" style="color:var(--ink-espresso);">
+              <div class="card-body">
+                <span class="badge badge-warm" style="margin-bottom:8px;">Public Site (Zero Competitor Leaks)</span>
+                <h3 style="margin-bottom:6px;">Buyer Applies for Trade Access (2 Min)</h3>
+                <p class="xs muted">Buyer sees U2's 30-year credentials, Option A collection showcase &amp; Trade Perks (Swatch Box, Retail Photo Pack) → submits company email.</p>
+                <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:0.8rem;margin-top:10px;">
+                  <strong>Applicant:</strong> James Patel · Harbour Living Australia<br>
+                  <strong>Email:</strong> buying@harbourliving.com.au<br>
+                  <strong>Annual Volume:</strong> 16+ containers / year
+                </div>
+              </div>
+            </div>
+            <div style="background:#1F2923;border:1.5px solid #3E6B52;border-radius:12px;padding:18px;">
+              <div class="eyebrow eyebrow-light">Captured Automatically in Supabase DB</div>
+              <pre style="margin:8px 0 0;background:#111613;color:#A7F3D0;padding:12px;border-radius:8px;font-size:0.78rem;overflow:auto;">{
+  "company": "Harbour Living Australia",
+  "country": "Australia",
+  "utm_source": "linkedin",
+  "utm_medium": "sponsored_carousel",
+  "utm_campaign": "ciff27_sofa",
+  "status": "approved_verified_buyer",
+  "rfq_submitted": true
+}</pre>
+              <p class="xs" style="color:#CFC6B9;margin-top:10px;">We NEVER judge LinkedIn by "likes" — only by verified buyers &amp; real RFQs recorded here.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (s === 2) {
+      return `
+        <div class="video-scene">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-sage">Scene 3 of 4 · Website Analytics Attribution (60-Day Proof)</span>
+            <span class="xs" style="color:#CFC6B9;">Side-by-side channel truth: Warm Buyers vs. CIFF vs. LinkedIn</span>
+          </div>
+          <div style="max-width:860px;margin:0 auto;background:#1D1A17;border:1px solid #3A342E;border-radius:12px;padding:22px;">
+            <h3 style="color:#FFF;margin-bottom:14px;">Where Verified Trade Buyers &amp; RFQs Actually Came From (60-Day Report)</h3>
+            <div class="analytics-bar-row">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                <span><strong>1. 1-to-1 Warm Buyer Invites (600 List)</strong> · HKD 0 Ad Spend</span>
+                <span style="color:#86EFAC;"><strong>38 Approved Buyers · 14 RFQs</strong></span>
+              </div>
+              <div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:92%;background:#3E6B52;"></div></div>
+            </div>
+            <div class="analytics-bar-row">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                <span><strong>2. CIFF Guangzhou (<code>fair.u2living.com</code>)</strong> · Booth QR Capture</span>
+                <span style="color:#FDBA74;"><strong>42 Approved Buyers · 11 RFQs</strong></span>
+              </div>
+              <div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:84%;background:#B4553E;"></div></div>
+            </div>
+            <div class="analytics-bar-row">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                <span><strong>3. LinkedIn Tracked Test (<code>utm_source=linkedin</code>)</strong> · Measured Strictly on Real Buyers</span>
+                <span style="color:#93C5FD;"><strong>420 Clicks → 11 Apps → 6 Verified Buyers · 3 RFQs</strong></span>
+              </div>
+              <div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:36%;background:#3B82F6;"></div></div>
+            </div>
+            <p class="xs" style="color:#CFC6B9;margin-top:12px;">Notice how website analytics (Vercel Analytics + Supabase UTM tags) immediately strips out noise: competitors or random clicks never get approved, so U2 only counts <strong>real verified buyers</strong>.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Scene 4: Interactive Keep vs STOP Decision Rule!
+    const isKeep = state.video.scenario === "keep";
+    return `
+      <div class="video-scene">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <span class="badge ${isKeep ? "badge-sage" : "badge-terracotta"}">Scene 4 of 4 · The 60-Day "Keep or STOP" Discipline</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm ${isKeep ? "btn-sage" : "btn-ghost-light"}" data-video-scenario="keep">✓ If Working → KEEP</button>
+            <button type="button" class="btn btn-sm ${!isKeep ? "btn-primary" : "btn-ghost-light"}" data-video-scenario="stop">✕ If Not Helping → STOP</button>
+          </div>
+        </div>
+        <div style="max-width:840px;margin:0 auto;">
+          ${isKeep ? `
+            <div class="decision-banner-go">
+              <span class="badge badge-sage" style="margin-bottom:8px;">SCENARIO A — LINKEDIN IS DELIVERING REAL BUYERS</span>
+              <h2 style="color:#FFF;margin-bottom:8px;">60-Day Test Result: 6 Verified Buyers &amp; 3 Serious RFQs → KEEP &amp; OPTIMIZE</h2>
+              <p class="small" style="color:#D1FAE5;">Website UTM tracking proves LinkedIn brought real retail importers (not just likes) at a cost far below 1 container's margin. Action: keep the winning carousel creative running and drop low-performing creatives.</p>
+            </div>
+          ` : `
+            <div class="decision-banner-stop">
+              <span class="badge badge-terracotta" style="margin-bottom:8px;">SCENARIO B — LINKEDIN IS NOT HELPING (ZERO SUNK COST!)</span>
+              <h2 style="color:#FFF;margin-bottom:8px;">60-Day Test Result: 420 Clicks, 0 Real Buyer Applications → STOP IMMEDIATELY</h2>
+              <p class="small" style="color:#FECACA;">Website analytics proves clicks came only from competitors, recruiters, or casual browsers — zero verified retail buyers applied. Action: <strong>Pause LinkedIn ads in 1 click (HKD 0 further spend)</strong>, keep the LinkedIn page purely as a free credibility profile, and put 100% focus into <strong>Warm 600+ Buyer Invites &amp; CIFF</strong>!</p>
+            </div>
+          `}
+          <div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:#1E1B18;border:1px solid #352F29;font-size:0.84rem;color:#EAE3D9;">
+            <strong>Why U2 Living Never Wastes Money:</strong> Every LinkedIn link carries a UTM tag captured directly inside U2's website database. You never guess if marketing works — you check verified trade applications after 60 days and either <strong>keep what pays</strong> or <strong>turn it off cleanly</strong>.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateVideoSceneDom() {
+    const vp = document.getElementById("videoViewport");
+    if (vp) vp.innerHTML = renderVideoSceneHtml();
+    document.querySelectorAll("[data-video-scene]").forEach(btn => {
+      if (btn.classList.contains("scene-tab")) {
+        btn.classList.toggle("active", parseInt(btn.dataset.videoScene, 10) === state.video.scene);
+      }
+    });
+  }
+
+  function renderLinkedinVideo() {
+    const pct = ((state.video.elapsed / 280) * 100).toFixed(1);
+    return `
+      <section class="section-tight">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:18px;">
+            <div class="section-head-copy">
+              <div class="eyebrow">Interactive Animated Explainer · Acquisition → Attribution → Go / Stop</div>
+              <h1 style="font-size:clamp(1.7rem,3vw,2.35rem);">How LinkedIn Connects to Website Analytics (And When to Stop It)</h1>
+              <p class="muted" style="margin-top:6px;">Press Play or click any of the 4 chapters below to walk through how a LinkedIn post/ad drives tracked clicks to <code>u2living.com</code>, proves whether real buyers apply, and lets U2 Living turn it off immediately if it doesn't perform.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-route="home">← Back to Main Site</button>
+          </div>
+
+          <div class="video-stage">
+            <div class="video-chrome">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="badge badge-terracotta">● PLAYABLE WALKTHROUGH</span>
+                <strong style="font-size:0.88rem;">U2 Living — LinkedIn UTM → Website Analytics → Keep/Stop Decision</strong>
+              </div>
+              <span id="videoTimeLabel" class="xs" style="color:#BFB5A7;font-family:Consolas,monospace;">0:${String(Math.floor(state.video.elapsed / 10)).padStart(2, "0")} / 0:28</span>
+            </div>
+
+            <div id="videoViewport" class="video-viewport">
+              ${renderVideoSceneHtml()}
+            </div>
+
+            <div class="video-progress-bar">
+              <div id="videoProgressFill" class="video-progress-fill" style="width:${pct}%;"></div>
+            </div>
+
+            <div class="video-controls">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-primary btn-sm" id="videoPlayPauseBtn">${state.video.playing ? "❚❚ Pause" : "▶ Play"}</button>
+                <button type="button" class="btn btn-ghost-light btn-sm" id="videoRestartBtn">↺ Replay</button>
+              </div>
+              <div class="scene-tabs">
+                ${VIDEO_SCENES.map(sc => `
+                  <button type="button" class="scene-tab ${state.video.scene === sc.id ? "active" : ""}" data-video-scene="${sc.id}">${esc(sc.label)}</button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // Main Render
   function renderAll() {
     stopCarouselTimer();
+    stopVideoTimer();
     renderDemoBar();
     renderHeader();
 
@@ -1571,6 +2055,8 @@
       case "contact": app.innerHTML = renderContact(); break;
       case "apply": app.innerHTML = renderApply(); break;
       case "portal": app.innerHTML = renderPortal(); break;
+      case "fair": app.innerHTML = renderFairApp(); break;
+      case "linkedin-video": app.innerHTML = renderLinkedinVideo(); startVideoTimer(); break;
       default: app.innerHTML = renderHome(); bindCarouselSwipe();
     }
     renderFooter();
@@ -1669,6 +2155,101 @@
       return;
     }
     if (target.dataset.addQuote) { addToQuote(target.dataset.addQuote); return; }
+    if (target.dataset.addFiller) {
+      const fid = target.dataset.addFiller;
+      const fqty = parseInt(target.dataset.fillerQty, 10) || 20;
+      const fp = getProduct(fid);
+      const existing = state.quote.find(q => q.productId === fid);
+      if (existing) existing.qty += fqty;
+      else state.quote.push({ productId: fid, qty: fqty, swatch: fp.swatches[0] });
+      renderHeader();
+      renderQuoteDrawer();
+      if (state.route === "portal") renderAll();
+      showToast(`Container-Filler added: +${fqty} × ${fp.sku} (${(fqty * fp.cbm).toFixed(1)} CBM)!`);
+      return;
+    }
+
+    // CIFF fair.u2living.com Booth App Controls
+    if (target.id === "fairOcrDemoBtn") {
+      const demos = [
+        { name: "James Patel", company: "Harbour Living Australia", country: "Australia", email: "jpatel@harbourliving.example", whatsapp: "+61 412 558 901", cats: ["Sofa", "Bed"], notes: "Wants 2x 40HQ Bono + SleepMaster fillers for Q2" },
+        { name: "Claire Bennett", company: "Thames Home Group", country: "United Kingdom", email: "cbennett@thameshome.example", whatsapp: "+44 7700 900421", cats: ["Dining", "Sofa"], notes: "Interested in Carson porcelain dining + Euroline" },
+        { name: "Diego Herrera", company: "Muebles Andes S.A.", country: "Chile", email: "dherrera@mueblesandes.example", whatsapp: "+56 9 8122 4401", cats: ["U2 Outdoor", "Sofa"], notes: "Looking at Ningbo outdoor lounge + Shenzhen recliners" }
+      ];
+      const d = demos[state.fair.ocrIdx % demos.length];
+      state.fair.ocrIdx += 1;
+      Object.assign(state.fair, d, { tier: "A" });
+      renderAll();
+      showToast(`AI OCR scanned business card: ${d.name} (${d.company})`);
+      return;
+    }
+    if (target.dataset.fairTier) { state.fair.tier = target.dataset.fairTier; renderAll(); return; }
+    if (target.dataset.fairCrm) { state.fair.crmOption = target.dataset.fairCrm; renderAll(); return; }
+    if (target.id === "fairSaveBtn") {
+      const name = (document.getElementById("fairName").value || "").trim();
+      const company = (document.getElementById("fairCompany").value || "").trim();
+      const country = (document.getElementById("fairCountry").value || "").trim() || "International";
+      const email = (document.getElementById("fairEmail").value || "").trim();
+      const wa = (document.getElementById("fairWa").value || "").trim();
+      const notes = (document.getElementById("fairNotes").value || "").trim();
+      const cats = Array.from(document.querySelectorAll('input[name="fairCats"]:checked')).map(c => c.value);
+      if (!name || !company || !email) { showToast("Tap 'Demo AI Scan' or enter Name, Company & Email."); return; }
+      const newLead = {
+        id: "CIFF-0" + (44 + state.fair.leads.length),
+        name, company, country, email, tier: state.fair.tier,
+        cats: cats.length ? cats : ["Sofa"], vol: "5–15 containers/yr",
+        status: "Pending 6 PM Huddle", time: "Just now"
+      };
+      state.fair.leads.unshift(newLead);
+      state.fair.lastRecap = newLead;
+      state.fair.name = ""; state.fair.company = ""; state.fair.country = ""; state.fair.email = ""; state.fair.whatsapp = ""; state.fair.notes = "";
+      renderAll();
+      showToast(`Saved ${newLead.id} & sent 60-sec recap to ${name}!`);
+      return;
+    }
+    if (target.dataset.fairApprove != null) {
+      const idx = parseInt(target.dataset.fairApprove, 10);
+      const ld = state.fair.leads[idx];
+      if (ld) {
+        ld.status = "Approved · Portal Active";
+        renderAll();
+        showToast(`Approved ${ld.company} — Trade Portal OTP invite sent!`);
+      }
+      return;
+    }
+
+    // LinkedIn -> Analytics Animated Video Player Controls
+    if (target.id === "videoPlayPauseBtn") {
+      state.video.playing = !state.video.playing;
+      target.textContent = state.video.playing ? "❚❚ Pause" : "▶ Play";
+      if (state.video.playing) startVideoTimer(); else stopVideoTimer();
+      return;
+    }
+    if (target.id === "videoRestartBtn") {
+      state.video.elapsed = 0;
+      state.video.scene = 0;
+      state.video.playing = true;
+      renderAll();
+      return;
+    }
+    if (target.dataset.videoScene != null) {
+      const sc = parseInt(target.dataset.videoScene, 10);
+      state.video.scene = sc;
+      state.video.elapsed = sc * 70;
+      updateVideoSceneDom();
+      const fill = document.getElementById("videoProgressFill");
+      if (fill) fill.style.width = ((state.video.elapsed / 280) * 100).toFixed(1) + "%";
+      return;
+    }
+    if (target.dataset.videoScenario) {
+      state.video.scenario = target.dataset.videoScenario;
+      state.video.playing = false;
+      stopVideoTimer();
+      const pb = document.getElementById("videoPlayPauseBtn");
+      if (pb) pb.textContent = "▶ Play";
+      updateVideoSceneDom();
+      return;
+    }
     if (target.id === "pdpAddBtn") {
       const qty = Math.max(1, parseInt(document.getElementById("pdpQtyInput").value, 10) || 1);
       const sw = document.getElementById("pdpSwatchSelect").value;
@@ -1866,7 +2447,9 @@
       "trade-cat": () => { state.mode = "trade"; state.route = "collections"; },
       "portal-quote": () => { state.mode = "trade"; state.route = "portal"; },
       "otp": () => { state.mode = "public-a"; state.route = "home"; },
-      "showroom": () => { state.mode = "trade"; state.route = "showroom"; }
+      "showroom": () => { state.mode = "trade"; state.route = "showroom"; },
+      "fair": () => { state.mode = "trade"; state.route = "fair"; },
+      "video": () => { state.mode = "public-a"; state.route = "linkedin-video"; state.video.playing = false; state.video.scene = 3; state.video.scenario = "stop"; state.video.elapsed = 240; }
     };
     if (presets[shot]) presets[shot]();
     renderAll();
