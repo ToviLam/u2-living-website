@@ -74,23 +74,30 @@
     otpEmail: "buying@pacifichome.example",
     otpCode: "",
 
-    // CIFF Guangzhou fair.u2living.com Booth App State
+    // CIFF Guangzhou fair.u2living.com Silent-Visitor QR + 6 PM Vetting App State
     fair: {
-      crmOption: "a", // "a" (Lean Supabase) | "b" (+ HubSpot CRM) | "c" (+ WeCom Hybrid)
-      tier: "A",
-      ocrIdx: 0,
-      name: "",
-      company: "",
-      country: "",
-      email: "",
-      whatsapp: "",
-      cats: ["Sofa", "Dining"],
-      notes: "",
-      lastRecap: null,
+      viewTab: "visitor", // "visitor" (Silent Buyer QR Phone) | "admin" (U2 6 PM Vetting & Trending Dashboard)
+      tierPlan: "t2",     // "t1" (Minimal HKD 2-5K) | "t2" (Lean Qualified HKD 6-12K) | "t3" (Premium Deferred)
+      visitorStep: "browse", // "browse" | "unlock" | "sent"
+      savedPieces: ["Bono Motion Series", "U2 Dining · Sintered Stone"],
+      vName: "",
+      vCompany: "",
+      vChannel: "WhatsApp",
+      vContact: "",
+      vMarket: "Australia / Pacific",
+      vOrderSize: "Multi-Container (2+ 40HQ)",
+      swatchCode: "U2-CIFF-2708",
+      scansTotal: 184,
+      pieceScans: [
+        { name: "Bono Motion Series", cat: "Sofa", img: "assets/recliner-mustard.webp", scans: 54 },
+        { name: "Euroline Corner Sofabed", cat: "Sofa", img: "assets/sofa-terracotta-sleeper.webp", scans: 41 },
+        { name: "U2 Dining · Sintered Stone", cat: "Dining", img: "assets/dining-mari.webp", scans: 38 },
+        { name: "U2 Outdoor · All-Weather Lounge", cat: "U2 Outdoor", img: "assets/outdoor-curved-lounge.webp", scans: 29 }
+      ],
       leads: [
-        { id: "CIFF-041", name: "Liam O'Connor", company: "Harbour Living Pty Ltd", country: "Australia", email: "liam@harbourliving.example", tier: "A", cats: ["Sofa", "Bed"], vol: "16+ containers/yr", status: "Approved · Portal Active", time: "10:42 AM" },
-        { id: "CIFF-042", name: "Sofia Alvarez", company: "Casa Moderna Chile", country: "Chile", email: "salvarez@casamoderna.example", tier: "A", cats: ["Dining", "U2 Outdoor"], vol: "5–15 containers/yr", status: "Pending 6 PM Huddle", time: "11:18 AM" },
-        { id: "CIFF-043", name: "Henrik Lind", company: "Nordic Home Direct", country: "UK / EU", email: "hlind@nordichome.example", tier: "B", cats: ["Sofa"], vol: "5–15 containers/yr", status: "Pending 6 PM Huddle", time: "01:05 PM" }
+        { id: "CIFF-041", name: "Liam O'Connor", company: "Harbour Living Pty Ltd", country: "Australia", channel: "WhatsApp", contact: "+61 412 889 201", tier: "A", cats: ["Sofa", "Bed"], vol: "Multi-Container (2+ 40HQ)", status: "Approved · Portal Active", time: "10:42 AM" },
+        { id: "CIFF-042", name: "Sofia Alvarez", company: "Casa Moderna Chile", country: "Latin America", channel: "Email", contact: "salvarez@casamoderna.example", tier: "A", cats: ["Dining", "U2 Outdoor"], vol: "Container (1× 40HQ)", status: "Pending 6 PM Vetting", time: "11:18 AM" },
+        { id: "CIFF-043", name: "Wang Wei (Unverified Gmail)", company: "Foshan Quick Trade", country: "Mainland China", channel: "WeChat", contact: "wx_foshan88", tier: "C", cats: ["Sofa"], vol: "Sample / Single Piece", status: "Flagged · Hold Specs", time: "01:05 PM" }
       ]
     },
 
@@ -1637,163 +1644,246 @@
   }
 
   // =========================================================================
-  // CIFF GUANGZHOU BOOTH APP (fair.u2living.com — Interactive Demo!)
+  // CIFF GUANGZHOU BOOTH APP (fair.u2living.com — Silent Visitor QR + 6 PM Vetting!)
   // =========================================================================
   function renderFairApp() {
     const f = state.fair;
-    const crmMeta = {
-      a: { title: "Option A — Lean Native (Supabase + Resend)", cost: "~HKD 2K–4K total", desc: "Captures directly into U2's Supabase fair_leads table + instant 60-sec Resend recap + 1-click Trade Portal approval + CSV export. Zero new SaaS subscriptions." },
-      b: { title: "Option B — Fair App + HubSpot / Pipedrive CRM", cost: "HubSpot Free: HKD 0 · Starter: ~HKD 120–200/rep/mo", desc: "Auto-syncs every scanned lead via webhook into HubSpot/Pipedrive Deal Stages (Met → Swatch Sent → Portal Active → RFQ → PI → Won) with rep reminders." },
-      c: { title: "Option C — WeCom (企业微信) + SCRM Hybrid", cost: "WeCom Core: Free · Optional SCRM: HKD 3.3K–13K/yr", desc: "Company-owned WeCom QR for Mainland buying offices so contacts stay owned by U2 Living even if a sales rep leaves, paired with Option A/B for overseas buyers." }
-    }[f.crmOption];
+    const tierMeta = {
+      t1: { title: "Tier 1 · Minimal QR Pull (3–5 Days)", cost: "HKD 2K–5K setup · ~HKD 0–300/mo", desc: "Per-product acrylic QR plaques → mobile shortlist → 1-step form → safe photo recap + daily 6 PM email list. Fastest low-risk entry if timeline is tight." },
+      t2: { title: "Tier 2 · Qualified Capture (Recommended · 8–12 Days)", cost: "HKD 6K–12K (reuse tablets) · or 18K–30K w/ new iPads", desc: "Everything in Tier 1 + 3-question Hot/Warm/Cold auto-scoring, WeChat/WhatsApp routing, Live Trending Products dashboard, Swatch Kit filter & 1-click Trade Portal unlock." },
+      t3: { title: "Tier 3 · Premium Interactive (Defer to Autumn 2027+)", cost: "HKD 75K–150K+ setup · 30–50 days", desc: "55-inch touchscreen sofa configurator, live Dongguan 3D showroom feed & paid HubSpot Marketing Hub. Best parked until Tier 2 proves ROI at Spring CIFF." }
+    }[f.tierPlan];
+
+    const hotCount = f.leads.filter(l => l.tier === "A").length;
+    const maxScan = Math.max(...f.pieceScans.map(p => p.scans), 1);
+
+    const visitorPhoneHtml = f.visitorStep === "browse" ? `
+      <div style="background:var(--terracotta-soft);border:1px solid #E8C5B9;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.75rem;color:var(--ink-espresso);">
+        <strong>Zero Paper Specs · Zero Sales Pitch:</strong> Tap pieces you like at our booth to save them privately to your phone.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        ${f.pieceScans.map((pc, i) => {
+          const saved = f.savedPieces.includes(pc.name);
+          return `
+            <div style="display:grid;grid-template-columns:56px 1fr auto;gap:9px;align-items:center;background:#FFF;border:1px solid var(--border);border-radius:8px;padding:7px;">
+              <img src="${esc(pc.img)}" alt="${esc(pc.name)}" style="width:56px;height:42px;object-fit:cover;border-radius:5px;">
+              <div>
+                <div style="font-weight:700;font-size:0.8rem;line-height:1.2;">${esc(pc.name)}</div>
+                <div class="xs muted" style="font-size:0.7rem;">${esc(pc.cat)} · 🔒 Specs via Trade Access</div>
+              </div>
+              <button type="button" class="btn btn-sm ${saved ? "btn-sage" : "btn-outline"}" style="padding:5px 9px;font-size:0.72rem;" data-fair-toggle-piece="${i}">${saved ? "✓ Saved" : "+ Save"}</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;" id="fairGoUnlockBtn">
+        Send My Shortlist (${f.savedPieces.length}) &amp; Unlock Swatch Kit →
+      </button>
+      <div class="xs muted" style="text-align:center;margin-top:7px;font-size:0.7rem;">No login to browse · Instant photo recap on WeChat / WhatsApp / Email</div>
+    ` : f.visitorStep === "unlock" ? `
+      <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:10px;padding:4px 9px;font-size:0.72rem;" id="fairBackBrowseBtn">← Back to Booth Pieces</button>
+      <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">30-Sec Shortlist &amp; Container Spec Request</div>
+      <p class="xs muted" style="margin-bottom:10px;">Instant photo recap sent now (zero heavy brochures). Full CBM &amp; FOB pricing sent within 24h after HK trade desk verification.</p>
+      <button type="button" class="btn btn-dark btn-sm" style="width:100%;margin-bottom:9px;" id="fairAutofillVisitorBtn">⚡ Autofill Demo Silent Buyer (Overseas Retailer)</button>
+      <div class="form-grid" style="gap:7px;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="fvName">Your Name *</label>
+          <input id="fvName" class="input" type="text" placeholder="e.g. James Patel" value="${esc(f.vName)}">
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="fvCompany">Company / Retail Store *</label>
+          <input id="fvCompany" class="input" type="text" placeholder="Company Name" value="${esc(f.vCompany)}">
+        </div>
+      </div>
+      <div style="font-size:0.74rem;font-weight:700;color:var(--ink-secondary);margin-bottom:4px;">Preferred Channel (1-Tap)</div>
+      <div class="tier-selector" style="margin-bottom:8px;">
+        ${["WeChat", "WhatsApp", "Email"].map(ch => `
+          <button type="button" class="tier-btn ${f.vChannel === ch ? "active-a" : ""}" data-fair-channel="${ch}">${ch}</button>
+        `).join("")}
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="fvContact">${esc(f.vChannel)} ID / Number / Email *</label>
+        <input id="fvContact" class="input" type="text" placeholder="${f.vChannel === "Email" ? "buyer@store.com" : f.vChannel === "WeChat" ? "WeChat ID" : "+61 ..."}" value="${esc(f.vContact)}">
+      </div>
+      <div class="form-grid" style="gap:7px;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="fvMarket">Target Market</label>
+          <select id="fvMarket" class="select">
+            ${["Australia / Pacific", "Europe / UK", "North America", "Latin America", "Middle East", "Southeast Asia", "Mainland China"].map(m => `<option ${f.vMarket === m ? "selected" : ""}>${m}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="fvOrderSize">Typical Order Size</label>
+          <select id="fvOrderSize" class="select">
+            ${["Multi-Container (2+ 40HQ)", "Container (1× 40HQ)", "Small Retail (<20 pcs)", "Sample / Single Piece"].map(o => `<option ${f.vOrderSize === o ? "selected" : ""}>${o}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sage" style="width:100%;" id="fairVisitorSubmitBtn">Send Safe Photo Recap &amp; Request Trade Specs →</button>
+    ` : `
+      <div style="background:#EEF7F1;border:1.5px solid var(--sage);border-radius:10px;padding:12px;margin-bottom:10px;">
+        <span class="badge badge-sage" style="margin-bottom:6px;">✓ Stage 1 Sent (60 Sec · Zero Spec Leak)</span>
+        <div style="font-weight:700;font-size:0.92rem;margin-bottom:4px;">Your Visual Booth Shortlist Is Ready!</div>
+        <p class="xs muted" style="margin-bottom:8px;">Sent to <strong>${esc(f.vChannel)} (${esc(f.vContact)})</strong>: Clean lifestyle photos of your ${f.savedPieces.length} saved pieces — zero SKU codes or FOB prices exposed before vetting.</p>
+        <div style="background:#FFF;border:1px dashed var(--terracotta);border-radius:8px;padding:9px;text-align:center;">
+          <div class="xs muted">Show at U2 Booth Reception for Free 2027 Fabric Swatch Kit:</div>
+          <div style="font-family:Consolas,monospace;font-size:1.1rem;font-weight:700;color:var(--terracotta);margin-top:2px;">${esc(f.swatchCode)}</div>
+        </div>
+      </div>
+      <div class="alert-box alert-info" style="margin-bottom:10px;font-size:0.76rem;">
+        <span>🔒</span>
+        <div><strong>Stage 2 (Next 24h):</strong> Our HK Trade Desk is verifying <strong>${esc(f.vCompany)}</strong> to unlock your private Trade Portal (full CBM, FOB Shenzhen/Ningbo &amp; 40HQ calculator).</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-fair-tab="admin">View in U2 6 PM Queue →</button>
+        <button type="button" class="btn btn-outline btn-sm" id="fairResetVisitorBtn">Scan Another</button>
+      </div>
+    `;
 
     return `
       <section class="section-tight">
         <div class="container">
-          <div class="section-head" style="margin-bottom:22px;">
+          <div class="section-head" style="margin-bottom:18px;">
             <div class="section-head-copy">
-              <div class="eyebrow">Decoupled Subdomain · CIFF Guangzhou (Thu 18 – Sun 21 Mar 2027)</div>
-              <h1 style="font-size:clamp(1.75rem,3vw,2.45rem);"><code>fair.u2living.com</code> — 3-Second Booth Lead Capture</h1>
-              <p class="muted" style="margin-top:6px;">Works offline on flaky exhibition hall Wi-Fi. Snap a buyer's business card or WeChat QR → AI extracts details → buyer gets a branded recap in 60 seconds → U2 Living approves Tier A/B Trade Portal logins at the 6:00 PM booth huddle.</p>
+              <div class="eyebrow">Decoupled Subdomain · CIFF Guangzhou Home Furniture (Thu 18 – Sun 21 Mar 2027)</div>
+              <h1 style="font-size:clamp(1.65rem,2.8vw,2.35rem);"><code>fair.u2living.com</code> — Silent-Browser QR Pull &amp; Anti-Copy Vetting</h1>
+              <p class="muted" style="margin-top:6px;">Business cards are dead and 60–70% of booth visitors browse silently with their phone. Acrylic product QR plaques pull silent browsers into a zero-spec shortlist — then U2 vets real buyers at 6:00 PM before unlocking Trade Portal pricing.</p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" data-route="home">← Back to Main Site</button>
           </div>
 
-          <div class="fair-grid">
-            <!-- Left: Realistic Mobile Booth Rep PWA -->
-            <div class="phone-frame">
-              <div class="phone-screen">
-                <div class="phone-top">
-                  <div>
-                    <div style="font-family:var(--font-serif);font-weight:700;font-size:0.95rem;">fair.u2living.com</div>
-                    <div style="font-size:0.68rem;color:#CFC6B9;">CIFF Guangzhou · Hall 10.2 Booth</div>
+          <!-- Dual Perspective Switcher -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <button type="button" class="btn ${f.viewTab === "visitor" ? "btn-primary" : "btn-outline"}" data-fair-tab="visitor">📱 1. Silent Visitor Phone View (Scan QR → Save Shortlist)</button>
+            <button type="button" class="btn ${f.viewTab === "admin" ? "btn-sage" : "btn-outline"}" data-fair-tab="admin">🖥️ 2. U2 Booth Admin &amp; 6:00 PM Vetting Queue (${f.leads.length})</button>
+          </div>
+
+          ${f.viewTab === "visitor" ? `
+            <div class="fair-grid">
+              <!-- Left: Visitor Phone Self-Service Microsite -->
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-top">
+                    <div>
+                      <div style="font-family:var(--font-serif);font-weight:700;font-size:0.95rem;">fair.u2living.com</div>
+                      <div style="font-size:0.68rem;color:#CFC6B9;">CIFF Guangzhou · Hall 10.2 · Self-Service</div>
+                    </div>
+                    <span class="offline-pill">● 4G / Offline</span>
                   </div>
-                  <span class="offline-pill">● Offline Ready</span>
+                  <div class="phone-body">${visitorPhoneHtml}</div>
                 </div>
-                <div class="phone-body">
-                  <button type="button" class="btn btn-dark" style="width:100%;margin-bottom:12px;" id="fairOcrDemoBtn">
-                    📷 Demo AI Scan: Business Card / WeChat QR
-                  </button>
+              </div>
 
-                  <div class="field" style="margin-bottom:9px;">
-                    <label for="fairName">Buyer Name *</label>
-                    <input id="fairName" class="input" type="text" placeholder="Tap Demo AI Scan above or type..." value="${esc(f.name)}">
+              <!-- Right: Physical Booth Pull Strategy + 2-Stage Anti-Copying Shield -->
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div class="card" style="border-left:4px solid var(--terracotta);">
+                  <div class="card-body">
+                    <div class="eyebrow">Physical Booth Pull Strategy (Why Silent Visitors Scan)</div>
+                    <div class="grid-2" style="gap:10px;margin-top:8px;">
+                      <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px;">
+                        <strong>1. "Information Gap" Acrylic Plaque</strong>
+                        <p class="xs muted" style="margin-top:3px;">Display ONLY Collection Name + QR code on every hero sofa/table (zero paper specs). Copy: <em>"Scan to save privately — no sales pitch."</em></p>
+                      </div>
+                      <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px;">
+                        <strong>2. "Zero Heavy Paper" Hook</strong>
+                        <p class="xs muted" style="margin-top:3px;">Buyers walk 20,000 steps/day and bin printed catalogues. Saving pieces straight to WeChat/WhatsApp solves a real pain.</p>
+                      </div>
+                      <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px;">
+                        <strong>3. Swatch Kit Copycat Filter</strong>
+                        <p class="xs muted" style="margin-top:3px;">Free 2027 Performance-Fabric Swatch Kit at reception requires completed retailer shortlist screen — filters out casual scouts.</p>
+                      </div>
+                      <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px;">
+                        <strong>4. 2-Stage Anti-Copying Shield</strong>
+                        <p class="xs muted" style="margin-top:3px;"><strong>Stage 1 (60s):</strong> Safe photo-only recap.<br><strong>Stage 2 (24h):</strong> Human-vetted Trade Portal FOB unlock.</p>
+                      </div>
+                    </div>
                   </div>
-                  <div class="form-grid" style="gap:8px;">
-                    <div class="field" style="margin-bottom:9px;">
-                      <label for="fairCompany">Company *</label>
-                      <input id="fairCompany" class="input" type="text" placeholder="Company" value="${esc(f.company)}">
-                    </div>
-                    <div class="field" style="margin-bottom:9px;">
-                      <label for="fairCountry">Country</label>
-                      <input id="fairCountry" class="input" type="text" placeholder="e.g. Australia" value="${esc(f.country)}">
-                    </div>
-                  </div>
-                  <div class="form-grid" style="gap:8px;">
-                    <div class="field" style="margin-bottom:9px;">
-                      <label for="fairEmail">Work Email *</label>
-                      <input id="fairEmail" class="input" type="email" placeholder="buyer@company.com" value="${esc(f.email)}">
-                    </div>
-                    <div class="field" style="margin-bottom:9px;">
-                      <label for="fairWa">WhatsApp / WeChat</label>
-                      <input id="fairWa" class="input" type="text" placeholder="+61 ..." value="${esc(f.whatsapp)}">
-                    </div>
-                  </div>
+                </div>
 
-                  <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">Lead Priority Tag</div>
-                  <div class="tier-selector">
-                    <button type="button" class="tier-btn ${f.tier === "A" ? "active-a" : ""}" data-fair-tier="A">🔥 A · Hot</button>
-                    <button type="button" class="tier-btn ${f.tier === "B" ? "active-b" : ""}" data-fair-tier="B">★ B · Warm</button>
-                    <button type="button" class="tier-btn ${f.tier === "C" ? "active-c" : ""}" data-fair-tier="C">○ C · Browse</button>
+                <!-- 3-Tier CIFF Cost & Capability Comparison -->
+                <div class="card">
+                  <div class="card-body">
+                    <div class="eyebrow">Compare CIFF Delivery Tiers (Corrected Post-CNY Timeline)</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                      <button type="button" class="btn btn-sm ${f.tierPlan === "t1" ? "btn-dark" : "btn-outline"}" data-fair-plan="t1">Tier 1 · Minimal (HKD 2–5K)</button>
+                      <button type="button" class="btn btn-sm ${f.tierPlan === "t2" ? "btn-sage" : "btn-outline"}" data-fair-plan="t2">Tier 2 · Qualified (HKD 6–12K)</button>
+                      <button type="button" class="btn btn-sm ${f.tierPlan === "t3" ? "btn-primary" : "btn-outline"}" data-fair-plan="t3">Tier 3 · Premium (Defer)</button>
+                    </div>
+                    <div class="alert-box alert-info" style="margin:0;">
+                      <span>🎪</span>
+                      <div>
+                        <strong>${esc(tierMeta.title)}</strong> · <span class="badge badge-sage">${esc(tierMeta.cost)}</span>
+                        <div class="xs muted" style="margin-top:4px;">${esc(tierMeta.desc)}</div>
+                      </div>
+                    </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <!-- TAB 2: U2 BOOTH ADMIN & 6 PM VETTING QUEUE -->
+            <div style="display:flex;flex-direction:column;gap:18px;">
+              <div class="grid-4" style="gap:12px;">
+                <div class="card"><div class="card-body" style="padding:14px;"><div class="xs muted">Today's Booth QR Scans</div><div class="serif" style="font-size:1.8rem;font-weight:700;color:var(--terracotta);">${f.scansTotal}</div></div></div>
+                <div class="card"><div class="card-body" style="padding:14px;"><div class="xs muted">Shortlists Submitted</div><div class="serif" style="font-size:1.8rem;font-weight:700;">${f.leads.length + 71}</div></div></div>
+                <div class="card"><div class="card-body" style="padding:14px;"><div class="xs muted">Auto-Scored A · Hot (40HQ+)</div><div class="serif" style="font-size:1.8rem;font-weight:700;color:var(--sage);">${hotCount}</div></div></div>
+                <div class="card"><div class="card-body" style="padding:14px;"><div class="xs muted">Spec Leaks to Copycats</div><div class="serif" style="font-size:1.8rem;font-weight:700;color:var(--sage);">0</div></div></div>
+              </div>
 
-                  <div style="font-size:0.78rem;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">Categories Viewed (Official U2 Tree)</div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-                    ${["Sofa", "Bed", "Dining", "U2 Outdoor"].map(c => `
-                      <label class="check-card" style="padding:6px 8px;font-size:0.78rem;">
-                        <input type="checkbox" name="fairCats" value="${c}" ${f.cats.includes(c) ? "checked" : ""}>
-                        <span>${c}</span>
-                      </label>
+              <div class="grid-2" style="align-items:start;">
+                <!-- Trending Products Leaderboard -->
+                <div class="card">
+                  <div class="card-body">
+                    <div class="eyebrow">Live Demand Intelligence (Even From Silent Visitors)</div>
+                    <h3 style="margin-bottom:12px;">Today's Most-Scanned Booth Pieces</h3>
+                    ${f.pieceScans.map(pc => `
+                      <div style="margin-bottom:10px;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
+                          <span><strong>${esc(pc.name)}</strong> <span class="xs muted">(${esc(pc.cat)})</span></span>
+                          <strong>${pc.scans} scans</strong>
+                        </div>
+                        <div style="height:8px;background:var(--bg-warm);border-radius:99px;overflow:hidden;">
+                          <div style="height:100%;width:${Math.round((pc.scans / maxScan) * 100)}%;background:var(--terracotta);border-radius:99px;"></div>
+                        </div>
+                      </div>
+                    `).join("")}
+                    <p class="xs muted" style="margin-top:8px;">Tip: Switch to Tab 1 and save a piece to watch these live booth scan bars increment in real time.</p>
+                  </div>
+                </div>
+
+                <!-- Daily 6 PM Anti-Copy Vetting Queue -->
+                <div class="card">
+                  <div class="card-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                      <div>
+                        <div class="eyebrow" style="margin-bottom:2px;">Stage 2 Anti-Copy Gate · Supabase <code>fair_leads</code></div>
+                        <h3>Daily 6:00 PM Booth Huddle Vetting Queue</h3>
+                      </div>
+                      <span class="badge badge-sage">Human Vetted Before FOB Unlock</span>
+                    </div>
+                    ${f.leads.map((ld, idx) => `
+                      <div class="fair-lead-row">
+                        <div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span class="badge ${ld.tier === "A" ? "badge-terracotta" : ld.tier === "B" ? "badge-warn" : "badge-warm"}">Tier ${esc(ld.tier)}</span>
+                            <strong>${esc(ld.name)}</strong> · ${esc(ld.company)} <span class="xs muted">(${esc(ld.country)})</span>
+                          </div>
+                          <div class="xs muted" style="margin-top:3px;">${esc(ld.channel)}: ${esc(ld.contact)} · <strong>${esc(ld.vol)}</strong> · ${esc(ld.cats.join(", "))}</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          ${ld.status.startsWith("Approved")
+                            ? `<span class="badge badge-sage">✓ Portal Active</span>`
+                            : ld.status.startsWith("Flagged")
+                              ? `<span class="badge badge-warn">🔒 Specs Held</span>`
+                              : `<button type="button" class="btn btn-sage btn-sm" data-fair-approve="${idx}">Approve → Portal</button><button type="button" class="btn btn-outline btn-sm" data-fair-hold="${idx}">Hold</button>`}
+                        </div>
+                      </div>
                     `).join("")}
                   </div>
-
-                  <div class="field" style="margin-bottom:10px;">
-                    <label for="fairNotes">Quick Rep Note (Voice-to-Text)</label>
-                    <input id="fairNotes" class="input" type="text" placeholder="e.g. Wants 2x 40HQ Bono + SleepMaster fillers" value="${esc(f.notes)}">
-                  </div>
-
-                  <button type="button" class="btn btn-primary" style="width:100%;" id="fairSaveBtn">
-                    Save Lead &amp; Send 60-Sec Buyer Recap →
-                  </button>
                 </div>
               </div>
             </div>
-
-            <!-- Right: Live CRM Switcher, 60-Sec Recap Preview & 6 PM Huddle Queue -->
-            <div style="display:flex;flex-direction:column;gap:18px;">
-              <!-- CRM Option Comparison Switcher -->
-              <div class="card">
-                <div class="card-body">
-                  <div class="eyebrow">Compare CIFF CRM Options</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                    <button type="button" class="btn btn-sm ${f.crmOption === "a" ? "btn-sage" : "btn-outline"}" data-fair-crm="a">Option A · Lean Native</button>
-                    <button type="button" class="btn btn-sm ${f.crmOption === "b" ? "btn-primary" : "btn-outline"}" data-fair-crm="b">Option B · + HubSpot CRM</button>
-                    <button type="button" class="btn btn-sm ${f.crmOption === "c" ? "btn-dark" : "btn-outline"}" data-fair-crm="c">Option C · + WeCom Hybrid</button>
-                  </div>
-                  <div class="alert-box alert-info" style="margin:0;">
-                    <span>🔌</span>
-                    <div>
-                      <strong>${esc(crmMeta.title)}</strong> · <span class="badge badge-sage">${esc(crmMeta.cost)}</span>
-                      <div class="xs muted" style="margin-top:4px;">${esc(crmMeta.desc)}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Instant 60-Second Recap Preview -->
-              ${f.lastRecap ? `
-                <div class="card" style="border-left:4px solid var(--sage);">
-                  <div class="card-body">
-                    <span class="badge badge-sage" style="margin-bottom:6px;">✓ Sent Automatically Within 60 Seconds</span>
-                    <h3 style="margin-bottom:4px;">Buyer Recap Preview → ${esc(f.lastRecap.name)} (${esc(f.lastRecap.company)})</h3>
-                    <p class="xs muted" style="margin-bottom:6px;">To: ${esc(f.lastRecap.email)} · Synced via ${esc(crmMeta.title)}</p>
-                    <div style="background:var(--bg-ivory);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:0.82rem;">
-                      “Thank you for visiting <strong>U2 Living</strong> at CIFF Guangzhou! We noted your interest in <strong>${esc(f.lastRecap.cats.join(", "))}</strong>. Our HK trade desk is reviewing your account for private Trade Portal access (full SKUs, 40HC loading &amp; FOB pricing) and will follow up within 24 hours.”
-                    </div>
-                  </div>
-                </div>
-              ` : ""}
-
-              <!-- Live Booth Leads & 6 PM Huddle Queue -->
-              <div class="card">
-                <div class="card-body">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                    <div>
-                      <div class="eyebrow" style="margin-bottom:2px;">Supabase <code>fair_leads</code> · Today's Captures (${f.leads.length})</div>
-                      <h3>Daily 6:00 PM Booth Huddle Approval Queue</h3>
-                    </div>
-                    <span class="badge badge-warm">Zero Lost Business Cards</span>
-                  </div>
-                  ${f.leads.map((ld, idx) => `
-                    <div class="fair-lead-row">
-                      <div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                          <span class="badge ${ld.tier === "A" ? "badge-terracotta" : ld.tier === "B" ? "badge-warn" : "badge-warm"}">Tier ${esc(ld.tier)}</span>
-                          <strong>${esc(ld.name)}</strong> · ${esc(ld.company)} <span class="xs muted">(${esc(ld.country)})</span>
-                        </div>
-                        <div class="xs muted" style="margin-top:3px;">${esc(ld.email)} · Interested: <strong>${esc(ld.cats.join(", "))}</strong> · ${esc(ld.time)}</div>
-                      </div>
-                      <div>
-                        ${ld.status.startsWith("Approved")
-                          ? `<span class="badge badge-sage">✓ ${esc(ld.status)}</span>`
-                          : `<button type="button" class="btn btn-sage btn-sm" data-fair-approve="${idx}">1-Click Approve → Portal</button>`}
-                      </div>
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
-            </div>
-          </div>
+          `}
         </div>
       </section>
     `;
@@ -2169,42 +2259,60 @@
       return;
     }
 
-    // CIFF fair.u2living.com Booth App Controls
-    if (target.id === "fairOcrDemoBtn") {
-      const demos = [
-        { name: "James Patel", company: "Harbour Living Australia", country: "Australia", email: "jpatel@harbourliving.example", whatsapp: "+61 412 558 901", cats: ["Sofa", "Bed"], notes: "Wants 2x 40HQ Bono + SleepMaster fillers for Q2" },
-        { name: "Claire Bennett", company: "Thames Home Group", country: "United Kingdom", email: "cbennett@thameshome.example", whatsapp: "+44 7700 900421", cats: ["Dining", "Sofa"], notes: "Interested in Carson porcelain dining + Euroline" },
-        { name: "Diego Herrera", company: "Muebles Andes S.A.", country: "Chile", email: "dherrera@mueblesandes.example", whatsapp: "+56 9 8122 4401", cats: ["U2 Outdoor", "Sofa"], notes: "Looking at Ningbo outdoor lounge + Shenzhen recliners" }
-      ];
-      const d = demos[state.fair.ocrIdx % demos.length];
-      state.fair.ocrIdx += 1;
-      Object.assign(state.fair, d, { tier: "A" });
-      renderAll();
-      showToast(`AI OCR scanned business card: ${d.name} (${d.company})`);
+    // CIFF fair.u2living.com Silent-Visitor QR + 6 PM Vetting Controls
+    if (target.dataset.fairTab) { state.fair.viewTab = target.dataset.fairTab; renderAll(); return; }
+    if (target.dataset.fairPlan) { state.fair.tierPlan = target.dataset.fairPlan; renderAll(); return; }
+    if (target.dataset.fairTogglePiece != null) {
+      const idx = parseInt(target.dataset.fairTogglePiece, 10);
+      const pc = state.fair.pieceScans[idx];
+      if (pc) {
+        const pos = state.fair.savedPieces.indexOf(pc.name);
+        if (pos >= 0) { state.fair.savedPieces.splice(pos, 1); showToast(`Removed ${pc.name}`); }
+        else { state.fair.savedPieces.push(pc.name); pc.scans += 1; state.fair.scansTotal += 1; showToast(`Saved ${pc.name} (logged to live booth analytics)`); }
+        renderAll();
+      }
       return;
     }
-    if (target.dataset.fairTier) { state.fair.tier = target.dataset.fairTier; renderAll(); return; }
-    if (target.dataset.fairCrm) { state.fair.crmOption = target.dataset.fairCrm; renderAll(); return; }
-    if (target.id === "fairSaveBtn") {
-      const name = (document.getElementById("fairName").value || "").trim();
-      const company = (document.getElementById("fairCompany").value || "").trim();
-      const country = (document.getElementById("fairCountry").value || "").trim() || "International";
-      const email = (document.getElementById("fairEmail").value || "").trim();
-      const wa = (document.getElementById("fairWa").value || "").trim();
-      const notes = (document.getElementById("fairNotes").value || "").trim();
-      const cats = Array.from(document.querySelectorAll('input[name="fairCats"]:checked')).map(c => c.value);
-      if (!name || !company || !email) { showToast("Tap 'Demo AI Scan' or enter Name, Company & Email."); return; }
-      const newLead = {
-        id: "CIFF-0" + (44 + state.fair.leads.length),
-        name, company, country, email, tier: state.fair.tier,
-        cats: cats.length ? cats : ["Sofa"], vol: "5–15 containers/yr",
-        status: "Pending 6 PM Huddle", time: "Just now"
-      };
-      state.fair.leads.unshift(newLead);
-      state.fair.lastRecap = newLead;
-      state.fair.name = ""; state.fair.company = ""; state.fair.country = ""; state.fair.email = ""; state.fair.whatsapp = ""; state.fair.notes = "";
+    if (target.id === "fairGoUnlockBtn") {
+      if (!state.fair.savedPieces.length) { showToast("Tap '+ Save' on at least one booth piece first."); return; }
+      state.fair.visitorStep = "unlock";
       renderAll();
-      showToast(`Saved ${newLead.id} & sent 60-sec recap to ${name}!`);
+      return;
+    }
+    if (target.id === "fairBackBrowseBtn") { state.fair.visitorStep = "browse"; renderAll(); return; }
+    if (target.id === "fairResetVisitorBtn") { state.fair.visitorStep = "browse"; renderAll(); return; }
+    if (target.dataset.fairChannel) { state.fair.vChannel = target.dataset.fairChannel; renderAll(); return; }
+    if (target.id === "fairAutofillVisitorBtn") {
+      state.fair.vName = "James Patel";
+      state.fair.vCompany = "Harbour Living Australia";
+      state.fair.vChannel = "WhatsApp";
+      state.fair.vContact = "+61 412 558 901";
+      state.fair.vMarket = "Australia / Pacific";
+      state.fair.vOrderSize = "Multi-Container (2+ 40HQ)";
+      renderAll();
+      showToast("Filled demo overseas retail buyer profile");
+      return;
+    }
+    if (target.id === "fairVisitorSubmitBtn") {
+      const name = (document.getElementById("fvName").value || "").trim();
+      const company = (document.getElementById("fvCompany").value || "").trim();
+      const contact = (document.getElementById("fvContact").value || "").trim();
+      const market = document.getElementById("fvMarket").value;
+      const orderSize = document.getElementById("fvOrderSize").value;
+      if (!name || !company || !contact) { showToast("Tap Autofill or enter Name, Company & Contact."); return; }
+      state.fair.vName = name; state.fair.vCompany = company; state.fair.vContact = contact;
+      state.fair.vMarket = market; state.fair.vOrderSize = orderSize;
+      const autoTier = orderSize.includes("Container") ? "A" : orderSize.includes("Small") ? "B" : "C";
+      const cats = Array.from(new Set(state.fair.pieceScans.filter(p => state.fair.savedPieces.includes(p.name)).map(p => p.cat)));
+      state.fair.leads.unshift({
+        id: "CIFF-0" + (44 + state.fair.leads.length),
+        name, company, country: market, channel: state.fair.vChannel, contact,
+        tier: autoTier, cats: cats.length ? cats : ["Sofa"], vol: orderSize,
+        status: "Pending 6 PM Vetting", time: "Just now"
+      });
+      state.fair.visitorStep = "sent";
+      renderAll();
+      showToast(`Stage 1 photo recap sent! Auto-scored Tier ${autoTier} in 6 PM Queue.`);
       return;
     }
     if (target.dataset.fairApprove != null) {
@@ -2213,7 +2321,17 @@
       if (ld) {
         ld.status = "Approved · Portal Active";
         renderAll();
-        showToast(`Approved ${ld.company} — Trade Portal OTP invite sent!`);
+        showToast(`Approved ${ld.company} — Trade Portal FOB access unlocked!`);
+      }
+      return;
+    }
+    if (target.dataset.fairHold != null) {
+      const idx = parseInt(target.dataset.fairHold, 10);
+      const ld = state.fair.leads[idx];
+      if (ld) {
+        ld.status = "Flagged · Hold Specs";
+        renderAll();
+        showToast(`Held ${ld.company} — zero specs/prices released.`);
       }
       return;
     }
@@ -2448,7 +2566,8 @@
       "portal-quote": () => { state.mode = "trade"; state.route = "portal"; },
       "otp": () => { state.mode = "public-a"; state.route = "home"; },
       "showroom": () => { state.mode = "trade"; state.route = "showroom"; },
-      "fair": () => { state.mode = "trade"; state.route = "fair"; },
+      "fair": () => { state.mode = "public-a"; state.route = "fair"; state.fair.viewTab = "visitor"; state.fair.visitorStep = "browse"; },
+      "fair-admin": () => { state.mode = "trade"; state.route = "fair"; state.fair.viewTab = "admin"; },
       "video": () => { state.mode = "public-a"; state.route = "linkedin-video"; state.video.playing = false; state.video.scene = 3; state.video.scenario = "stop"; state.video.elapsed = 240; }
     };
     if (presets[shot]) presets[shot]();
