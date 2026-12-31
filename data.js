@@ -31,9 +31,9 @@ window.U2_DATA = {
       modeBannerC: "Public Option C (Editorial Craft & Atmosphere) — Moody architectural framing & craftsmanship crops (no cheap blur). Pure brand stature.",
       modeBannerTrade: "Trade Member (Tier 2 · Phase 2 Preview) — Full gated catalogue unlocked: SKU codes, CBM, 40HQ loading, MOQ, FOB Shenzhen/Ningbo & live container quote builder.",
       stats: [
-        { num: "Est. 1997", label: "30 Years Exporting from Hong Kong" },
-        { num: "600+", label: "Active Trade Partners Worldwide" },
-        { num: "70+", label: "Destination Countries Served" },
+        { num: "Est. 1996", label: "30+ Years Exporting from Hong Kong" },
+        { num: "600+", label: "Active Customers Worldwide" },
+        { num: "100+", label: "Countries & Regions Served" },
         { num: "FSC · SGS · UL · CE", label: "Audited Timber, Fabric & Motion Compliance" }
       ],
       catEyebrow: "Four Core Divisions",
@@ -200,7 +200,7 @@ window.U2_DATA = {
     {
       id: "brand-hero",
       img: "assets/hero-terracotta-modular.jpg",
-      eyebrow: { en: "U2 Living · Est. 1997 · Hong Kong Export Partner", "zh-Hant": "U2 Living · 始於 1997 · 香港專業家具出口夥伴", "zh-Hans": "U2 Living · 始于 1997 · 香港专业家具出口伙伴" },
+      eyebrow: { en: "U2 Living · Est. 1996 · Hong Kong Export Partner", "zh-Hant": "U2 Living · 始於 1996 · 香港專業家具出口夥伴", "zh-Hans": "U2 Living · 始于 1996 · 香港专业家具出口伙伴" },
       title: { en: "Reliable Furniture Sourcing for Serious Trade Buyers.", "zh-Hant": "專為國際專業買家打造的可靠家具採購夥伴。", "zh-Hans": "专为国际专业买家打造的可靠家具采购伙伴。" },
       body: { en: "Curated Bono, Euroline, U2 Dining, U2 Bedroom, and U2 Outdoor collections backed by 30 years of Hong Kong export management and audited Dongguan & Haining QC.", "zh-Hant": "橫跨 Bono、Euroline、U2 Dining、U2 Bedroom 與 U2 Outdoor 系列，結合 30 年香港出口管理與東莞、海寧嚴格品管。", "zh-Hans": "横跨 Bono、Euroline、U2 Dining、U2 Bedroom 与 U2 Outdoor 系列，结合 30 年香港出口管理与东莞、海宁严格品控。" },
       cta1: { label: { en: "Apply for Trade Access", "zh-Hant": "申請貿易會員", "zh-Hans": "申请贸易会员" }, route: "apply" },

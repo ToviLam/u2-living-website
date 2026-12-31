@@ -989,9 +989,9 @@
         <div class="container">
           <div class="grid-2" style="align-items:center;margin-bottom:48px;">
             <div>
-              <div class="eyebrow">Established 1997 · Hong Kong Export Heritage</div>
-              <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:14px;">30 Years Bridging Asian Craftsmanship &amp; Global Retail Floors.</h1>
-              <p class="muted">Founded in 1997, U2 Living serves over 600 active furniture retailers, importers, and hospitality groups across 70+ countries — spanning North &amp; South America, Europe, the Middle East, Asia, Africa, and Oceania across our proprietary <strong>bono</strong>, <strong>EUROLINE</strong>, <strong>U2 Dining</strong>, <strong>U2 Bedroom / SleepMaster</strong>, and <strong>U2 Outdoor</strong> lines.</p>
+              <div class="eyebrow">Established 1996 · Hong Kong Export Heritage</div>
+              <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:14px;">30+ Years Bridging Asian Craftsmanship &amp; Global Retail Floors.</h1>
+              <p class="muted">Founded in 1996, U2 Living serves over 600 active customers across 100+ countries — spanning North &amp; South America, Europe, the Middle East, Asia, Africa, and Oceania across our proprietary <strong>bono</strong>, <strong>EUROLINE</strong>, <strong>U2 Dining</strong>, <strong>U2 Bedroom / SleepMaster</strong>, and <strong>U2 Outdoor</strong> lines.</p>
               <p class="muted">Guided by Integrity, Passion, Innovation, Service, Responsibility, and Honesty, U2 Living also gives back through community charity foundations supporting underprivileged children and school-building initiatives.</p>
             </div>
             <div class="img-frame" style="border-radius:var(--radius-lg);aspect-ratio:16/11;">
@@ -1037,7 +1037,7 @@
               <div style="display:flex;gap:14px;align-items:center;margin-top:10px;">
                 <img src="assets/u2-wechat-qr.png" alt="U2 Living Official WeChat QR" style="width:86px;height:86px;border-radius:8px;border:1px solid var(--border);flex-shrink:0;">
                 <div>
-                  <p class="small" style="margin-bottom:6px;"><strong>WhatsApp / WeChat:</strong><br>+86 13712436608</p>
+                  <p class="small" style="margin-bottom:6px;"><strong>WhatsApp / WeCom:</strong><br>Official Trade Desk (TBC)</p>
                   <button type="button" class="btn btn-sage btn-sm" id="waClickBtn">Open WhatsApp</button>
                 </div>
               </div>
@@ -1045,7 +1045,7 @@
             <div class="card"><div class="card-body">
               <div class="eyebrow">Regional Network</div>
               <h3>Dongguan · Haining · Global</h3>
-              <p class="small muted" style="margin-top:8px;">QC &amp; sample hubs in Dongguan (FOB Shenzhen) and Haining fabric/outdoor office (FOB Ningbo), serving 600+ partners across 70+ countries since 1997.</p>
+              <p class="small muted" style="margin-top:8px;">QC &amp; sample hubs in Dongguan (FOB Shenzhen) and Haining fabric/outdoor office (FOB Ningbo), serving 600+ customers across 100+ countries since 1996.</p>
               <p class="xs muted" style="margin-top:10px;">Showroom &amp; factory site addresses shared upon trade approval.</p>
             </div></div>
           </div>
