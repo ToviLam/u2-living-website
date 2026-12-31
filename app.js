@@ -37,7 +37,7 @@
       market: "Australia & New Zealand",
       email: "buying@pacifichome.example",
       tier: "Tier 2 · Founding Partner",
-      accountMgr: "M. Chan · U2 HK Trade Desk"
+      accountMgr: "U2 Living Trade Contact"
     },
 
     // Saved Shortlist & Sample Requests (Phase 2 accurate — ZERO Phase 4 order tracking!)
@@ -339,7 +339,7 @@
                 <button type="button" class="btn btn-primary btn-lg" data-route="apply">${esc(t("unlockCta"))} →</button>
                 <button type="button" class="btn btn-ghost-light" id="unlockOtpBtn">${esc(t("unlockSignIn"))}</button>
               </div>
-              <p class="xs" style="color:#AFA496;margin-top:12px;">Secured via 6-digit email OTP · No public pricing leaks · Dedicated HK trade desk</p>
+              <p class="xs" style="color:#AFA496;margin-top:12px;">Secured via 6-digit email OTP · No public pricing leaks · Direct U2 Living support</p>
             </div>
           </div>
         </div>
@@ -853,7 +853,7 @@
         <span><strong>${cbm.toFixed(2)} CBM</strong> (${pct}% of 1× 40HQ)</span>
         <span><strong>$${total.toLocaleString()}</strong> ($${unitPrice}/unit)</span>
       </div>
-      ${belowMoq ? `<div class="xs" style="color:var(--amber);margin-top:6px;font-weight:600;">⚠ Below SKU MOQ (${p.moq} units) — mixed-container exception requires HK desk confirmation.</div>` : ""}
+      ${belowMoq ? `<div class="xs" style="color:var(--amber);margin-top:6px;font-weight:600;">⚠ Below SKU MOQ (${p.moq} units) — mixed-container exception requires U2 Living confirmation.</div>` : ""}
     `;
   }
 
@@ -1019,7 +1019,7 @@
           <div class="section-head">
             <div class="section-head-copy">
               <div class="eyebrow">Direct Trade Support</div>
-              <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);">Speak With Our Hong Kong Trade Desk</h1>
+              <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);">Contact U2 Living</h1>
               <p class="muted" style="margin-top:8px;">Reach our export team by email, WhatsApp Business, or WeCom. Factory visits in Dongguan and Haining are arranged by appointment for verified trade accounts.</p>
             </div>
           </div>
@@ -1027,7 +1027,7 @@
           <div class="grid-3" style="margin-bottom:28px;">
             <div class="card"><div class="card-body">
               <div class="eyebrow">Headquarters &amp; Sales</div>
-              <h3>Hong Kong &amp; Dongguan Desk</h3>
+              <h3>U2 Living Direct Contact</h3>
               <p class="small muted" style="margin-top:8px;">Direct commercial team for trade onboarding, container quoting, compliance documentation, and export scheduling.</p>
               <p class="small" style="margin-top:10px;"><strong>Email:</strong> Sales@u2living.com<br><strong>Phone:</strong> +86 769 27380293<br><strong>Hours:</strong> Mon–Fri, 09:00–18:00 HKT</p>
             </div></div>
@@ -1068,7 +1068,7 @@
             <div class="card"><div class="card-body" style="padding:36px;text-align:center;">
               <span class="badge badge-sage" style="margin-bottom:12px;">Application Received</span>
               <h1 style="font-size:2rem;margin-bottom:10px;">Thank you, ${esc(state.apply.fullName || "Partner")}.</h1>
-              <p class="muted">We have logged the trade registration for <strong>${esc(state.apply.company || "your company")}</strong> (${esc(state.apply.market)}). Our Hong Kong trade desk reviews applications manually within <strong>2–3 business days</strong>.</p>
+              <p class="muted">We have logged the trade registration for <strong>${esc(state.apply.company || "your company")}</strong> (${esc(state.apply.market)}). U2 Living reviews applications manually within <strong>2–3 business days</strong>.</p>
               <div class="alert-box alert-sage" style="text-align:left;margin:20px 0;">
                 <span>✓</span>
                 <div><strong>Stakeholder Demo Shortcut:</strong> Want to see what happens once Victor approves this account? Click below to preview the Phase 2 Trade Portal greeted as <strong>${esc(state.apply.company || state.buyer.company)}</strong>.</div>
@@ -1176,7 +1176,7 @@
               <div class="alert-box alert-info">
                 <span>🛡</span>
                 <div>
-                  <strong>Phase 1 Verification &amp; Privacy:</strong> No document upload is required online today — our HK trade desk verifies business registration directly during review. Declined application records are automatically purged after <strong>12 months</strong> under HK PDPO baseline retention rules.
+                  <strong>Phase 1 Verification &amp; Privacy:</strong> No document upload is required online today — U2 Living verifies business registration directly during review. Declined application records are automatically purged after <strong>12 months</strong> under HK PDPO baseline retention rules.
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px;">
@@ -1293,7 +1293,7 @@
                       </tr>
                     `).join("")}
                   </table>
-                  <p class="xs muted" style="margin-top:10px;">Note: Confirmed container POs, PI invoices, and shipment tracking are handled directly via your HK Account Manager (ERP portal sync is scheduled for Phase 4).</p>
+                  <p class="xs muted" style="margin-top:10px;">Note: Confirmed container POs, PI invoices, and shipment tracking are handled directly via your HK U2 Living Contact (ERP portal sync is scheduled for Phase 4).</p>
                 </div>
               </div>
             </div>
@@ -1313,7 +1313,7 @@
                 <div class="card-body" style="padding:22px;">
                   <div class="eyebrow">Dedicated Contact</div>
                   <h3 style="margin-bottom:4px;">${esc(state.buyer.accountMgr)}</h3>
-                  <p class="xs muted">Hong Kong Trade Desk · Direct Export Liaison</p>
+                  <p class="xs muted">U2 Living · Direct Export Liaison</p>
                   <p class="small muted" style="margin-top:10px;">For custom fabric options, multi-port logistics, or factory visits in Dongguan &amp; Haining:</p>
                   <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
                     <button type="button" class="btn btn-sage btn-sm" id="portalWaBtn">Message on WhatsApp Business</button>
@@ -1451,7 +1451,7 @@
         <span style="font-family:var(--font-serif);font-size:1.35rem;font-weight:600;">$${qs.totalUsd.toLocaleString()} USD</span>
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-primary" style="flex:1;" id="submitQuoteBtn">Send RFQ to HK Desk</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" id="submitQuoteBtn">Send RFQ to U2 Living</button>
         <button type="button" class="btn btn-outline" id="exportPdfBtn">U2 RFQ PDF</button>
       </div>
     `;
@@ -1470,7 +1470,7 @@
         <button type="button" class="btn btn-primary" style="width:100%;" id="sendOtpBtn">Send 6-Digit Code</button>
         <div class="alert-box alert-info" style="margin-top:14px;">
           <span>💬</span>
-          <div class="xs"><strong>QQ / 163 / Corporate Firewall Note:</strong> If a verification code does not arrive within 60 seconds, message our HK Trade Desk on <strong>WhatsApp Business</strong> or <strong>WeCom</strong> for manual verification.</div>
+          <div class="xs"><strong>QQ / 163 / Corporate Firewall Note:</strong> If a verification code does not arrive within 60 seconds, message U2 Living on <strong>WhatsApp Business</strong> or <strong>WeCom</strong> for manual verification.</div>
         </div>
       `;
     } else {
@@ -1683,7 +1683,7 @@
     ` : f.visitorStep === "unlock" ? `
       <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:10px;padding:4px 9px;font-size:0.72rem;" id="fairBackBrowseBtn">← Back to Booth Pieces</button>
       <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">30-Sec Shortlist &amp; Container Spec Request</div>
-      <p class="xs muted" style="margin-bottom:10px;">Instant photo recap sent now (zero heavy brochures). Full CBM &amp; FOB pricing sent within 24h after HK trade desk verification.</p>
+      <p class="xs muted" style="margin-bottom:10px;">Instant photo recap sent now (zero heavy brochures). Full CBM &amp; FOB pricing sent within 24h after U2 Living verification.</p>
       <button type="button" class="btn btn-dark btn-sm" style="width:100%;margin-bottom:9px;" id="fairAutofillVisitorBtn">⚡ Autofill Demo Silent Buyer (Overseas Retailer)</button>
       <div class="form-grid" style="gap:7px;">
         <div class="field" style="margin-bottom:8px;">
@@ -1732,7 +1732,7 @@
       </div>
       <div class="alert-box alert-info" style="margin-bottom:10px;font-size:0.76rem;">
         <span>🔒</span>
-        <div><strong>Stage 2 (Next 24h):</strong> Our HK Trade Desk is verifying <strong>${esc(f.vCompany)}</strong> to unlock your private Trade Portal (full CBM, FOB Shenzhen/Ningbo &amp; 40HQ calculator).</div>
+        <div><strong>Stage 2 (Next 24h):</strong> U2 Living is verifying <strong>${esc(f.vCompany)}</strong> to unlock your private Trade Portal (full CBM, FOB Shenzhen/Ningbo &amp; 40HQ calculator).</div>
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-fair-tab="admin">View in U2 6 PM Queue →</button>
@@ -2380,7 +2380,7 @@
         id: "SMP-" + (110 + state.samples.length),
         sku: p.sku,
         item: document.getElementById("pdpSwatchSelect").value + " Swatch Sample",
-        status: "Requested · HK Desk Review",
+        status: "Requested · U2 Living Review",
         date: "Today"
       });
       showToast(`Sample requested for ${p.sku} — visible in Trade Portal`);
@@ -2404,7 +2404,7 @@
       return;
     }
     if (target.id === "submitQuoteBtn") {
-      showToast("Draft RFQ Q-2704 sent to U2 HK Trade Desk!");
+      showToast("Draft RFQ Q-2704 sent to U2 Living!");
       closeOverlays();
       return;
     }
@@ -2520,11 +2520,11 @@
 
     // Messaging demo buttons
     if (target.id === "waClickBtn" || target.id === "portalWaBtn") {
-      showToast("Opens WhatsApp Business chat with U2 HK Trade Desk");
+      showToast("Opens WhatsApp Business chat with U2 Living");
       return;
     }
     if (target.id === "wecomClickBtn" || target.id === "portalWecomBtn") {
-      showToast("Displays U2 Living WeCom Trade Desk QR code");
+      showToast("Displays U2 Living WeCom QR code");
       return;
     }
   });

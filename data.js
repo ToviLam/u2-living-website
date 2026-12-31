@@ -50,7 +50,7 @@ window.U2_DATA = {
         "Phase 2A: Private Compliance Cert Vault (FSC · E1 · SGS · UL · CE)",
         "Phase 2B: Live 40HQ container calculator + Container-Filler prompts",
         "Phase 3: 24/7 self-serve 3D virtual showroom walkthrough",
-        "Direct HK Trade Desk support (2-business-day Mon–Fri review)"
+        "Direct U2 Living support (2-business-day Mon–Fri review)"
       ],
       unlockApproval: "Verified within 2 business days (Mon–Fri HKT). *Exclusivity subject to volume & Director approval.",
       unlockCta: "Apply for Trade Access",
@@ -238,9 +238,9 @@ window.U2_DATA = {
       img: "assets/showroom-recliners-3.webp",
       eyebrow: { en: "Audited QC · Mixed-Container Consolidation", "zh-Hant": "國際認證品管 · 多品項拼櫃整合", "zh-Hans": "国际认证品控 · 多品类拼柜整合" },
       title: { en: "SGS · BV · REACH · FSC Audited at Every Container.", "zh-Hant": "每一只貨櫃皆落實 SGS · BV · REACH · FSC 認證標準。", "zh-Hans": "每一只货柜均落实 SGS · BV · REACH · FSC 认证标准。" },
-      body: { en: "Combine complementary lines within the same loading port, verify inspection checklists before dispatch, and work directly with our Hong Kong trade desk.", "zh-Hant": "支援同裝船港多系列靈活拼櫃、出貨前完整檢驗把關，並由香港貿易團隊全程對接。", "zh-Hans": "支持同装船港多系列灵活拼柜、出货前完整检验把关，并由香港贸易团队全程对接。" },
+      body: { en: "Combine complementary lines within the same loading port, verify inspection checklists before dispatch, and work directly with U2 Living.", "zh-Hant": "支援同裝船港多系列靈活拼櫃、出貨前完整檢驗把關，並由 U2 Living 全程對接。", "zh-Hans": "支持同装船港多系列灵活拼柜、出货前完整检验把关，并由 U2 Living 全程对接。" },
       cta1: { label: { en: "Explore Factory & QC", "zh-Hant": "查看工廠與品管流程", "zh-Hans": "查看工厂与品控流程" }, route: "factory" },
-      cta2: { label: { en: "Contact HK Trade Desk", "zh-Hant": "聯絡香港貿易團隊", "zh-Hans": "联系香港贸易团队" }, route: "contact" }
+      cta2: { label: { en: "Contact U2 Living", "zh-Hant": "聯絡 U2 Living", "zh-Hans": "联系 U2 Living" }, route: "contact" }
     }
   ],
 
@@ -928,7 +928,7 @@ window.U2_DATA = {
       market: "Australian Homewares Importer · Partner since 2019"
     },
     {
-      quote: "What sets U2 apart is their Hong Kong trade desk. Clear compliance paperwork, honest lead-time updates around CNY, and zero surprises at the port.",
+      quote: "What sets U2 apart is working directly with U2 Living. Clear compliance paperwork, honest lead-time updates around CNY, and zero surprises at the port.",
       author: "Carlos M.",
       market: "Hospitality Procurement Group · Latin America"
     }
@@ -941,7 +941,7 @@ window.U2_DATA = {
     },
     {
       q: "How long does trade membership approval take?",
-      a: "Our Hong Kong trade desk reviews every application manually and typically responds within 2–3 business days. Approved accounts sign in using a secure 6-digit email verification code (OTP)."
+      a: "U2 Living reviews every application manually and typically responds within 2–3 business days. Approved accounts sign in using a secure 6-digit email verification code (OTP)."
     },
     {
       q: "Can we mix multiple collections in a single 40HQ container?",
