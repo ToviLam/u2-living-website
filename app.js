@@ -157,13 +157,14 @@
 
     for (const item of state.quote) {
       const p = getProduct(item.productId);
-      const unitPrice = getUnitPrice(p, item.qty);
+      const unitPrice = item.promoPrice != null ? item.promoPrice : getUnitPrice(p, item.qty);
+      const effMoq = item.promoMoq != null ? item.promoMoq : p.moq;
       totalCbm += p.cbm * item.qty;
       totalUsd += unitPrice * item.qty;
       totalUnits += item.qty;
       ports.add(p.port);
-      if (item.qty < p.moq) {
-        moqIssues.push({ sku: p.sku, qty: item.qty, moq: p.moq });
+      if (item.qty < effMoq) {
+        moqIssues.push({ sku: p.sku, qty: item.qty, moq: effMoq });
       }
     }
     const fillPct = Math.min(100, Math.round((totalCbm / CBM_40HQ) * 100));
@@ -424,7 +425,138 @@
     `;
   }
 
-  // HOME PAGE (Swipable 5-Slide Carousel + 4-Stat Band + 4 Categories + Mode-Specific Showcase + Unlock Box + Testimonials + FAQ)
+  // WEEKLY TOP DEALS SECTION (Two-Layer Anti-Copying Funnel)
+  function renderWeeklyDealsSection() {
+    const tradeOn = isTrade();
+    const isEditorial = !tradeOn && state.mode === "public-c";
+    const deals = DATA.weeklyDeals || [];
+
+    return `
+      <section class="section weekly-deals-band ${isEditorial ? "editorial-dark" : ""}" id="weeklyDealsSection" aria-label="Weekly Trade Allocations">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:22px;">
+            <div class="section-head-copy">
+              <div class="weekly-meta-bar" style="margin-bottom:8px;">
+                <span class="weekly-live-pill ${tradeOn ? "trade-on" : ""}">
+                  <span class="weekly-live-dot"></span>
+                  ${tradeOn ? "Trade Member Layer · Weekly FOB Unlocked" : "Public Teaser Layer · Refreshes Every Monday"}
+                </span>
+                <span class="xs ${isEditorial ? "" : "muted"}" style="${isEditorial ? "color:#B7ADA0;" : ""}">3 Active Factory Allocations · Valid thru Fri 18:00 HKT</span>
+              </div>
+              <h2 style="${isEditorial ? "color:#FFF;" : ""}">${tradeOn ? "Weekly Top Deals — Trade Member Allocations" : "Weekly Top Deals — Active Factory Allocations"}</h2>
+              <p style="margin-top:6px;color:${isEditorial ? "var(--ink-light-muted)" : "var(--ink-muted)"};">
+                ${tradeOn
+                  ? "Your approved Tier 2 account unlocks this week's live factory-consolidation FOB rates, reduced Flex MOQs, and remaining 40HQ container slots."
+                  : "Each Monday, U2 Living releases 3 limited factory-consolidation allocations with sharper 40HQ economics and lower mixed-container entry. Exact SKUs, MOQs & FOB rates are strictly visible to approved trade members."}
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              ${tradeOn
+                ? `<button type="button" class="btn btn-outline btn-sm" data-deals-layer="public-a">Switch to Public Teaser View</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" data-deals-layer="trade">Preview Trade Member Prices →</button>`}
+            </div>
+          </div>
+
+          <div class="grid-3">
+            ${deals.map(d => {
+              const p = getProduct(d.productId);
+              if (tradeOn) {
+                const usedPct = Math.round(((d.slotsTotal - d.slotsLeft) / d.slotsTotal) * 100);
+                return `
+                  <article class="deal-card">
+                    <div class="deal-media">
+                      <img src="${esc(d.img)}" alt="${esc(p.name)}" loading="lazy">
+                      <span class="deal-ribbon">${esc(d.publicRibbon)}</span>
+                      <span class="deal-save-pill">−${d.savingsPct}% Weekly FOB</span>
+                    </div>
+                    <div class="deal-body">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                        <span class="sku-code">${esc(p.sku)}</span>
+                        <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}">${esc(p.port)}</span>
+                      </div>
+                      <h3 style="font-size:1.08rem;margin-bottom:4px;">${esc(p.name)}</h3>
+                      <p class="xs muted">${esc(d.tradeHook)}</p>
+
+                      <div class="deal-price-box">
+                        <div class="deal-price-row">
+                          <div>
+                            <span class="deal-promo-usd">$${d.promoPrice}</span>
+                            <span class="deal-std-usd">$${d.standardPrice}</span>
+                            <span class="xs muted"> / unit</span>
+                          </div>
+                          <span class="badge badge-sage">Save ~$${d.savingsPer40hq.toLocaleString()}/40HQ</span>
+                        </div>
+                        <div class="xs muted" style="margin-top:6px;">
+                          <strong>Weekly Flex MOQ: ${d.promoMoq} units</strong> (std ${p.moq}) · ${p.cbm} CBM · ${p.load40hq}/40HQ
+                        </div>
+                      </div>
+
+                      <div class="deal-slots-wrap">
+                        <div style="display:flex;justify-content:space-between;" class="xs">
+                          <span style="color:var(--terracotta-dark);font-weight:700;">${d.slotsLeft} of ${d.slotsTotal} container slots left</span>
+                          <span class="muted">${esc(d.validUntil)}</span>
+                        </div>
+                        <div class="deal-slots-bar"><div class="deal-slots-fill" style="width:${Math.max(22, usedPct)}%"></div></div>
+                      </div>
+
+                      <div style="display:flex;gap:8px;margin-top:auto;padding-top:14px;">
+                        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-deal="${d.id}">+ Add Deal (${d.promoMoq} pcs) to Quote</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-route="product" data-product="${p.id}">Specs</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }
+
+              const pubTitle = state.mode === "public-b" ? d.publicTitleB : (state.mode === "public-c" ? d.publicTitleC : d.publicTitleA);
+              return `
+                <article class="deal-card ${isEditorial ? "editorial-card" : ""}">
+                  <div class="deal-media">
+                    <img src="${esc(d.img)}" alt="${esc(pubTitle)}" class="${isEditorial ? "crop-editorial-detail" : ""}" loading="lazy">
+                    <span class="deal-ribbon">${esc(d.publicRibbon)}</span>
+                    <span class="deal-save-pill">Weekly Trade Slot</span>
+                  </div>
+                  <div class="deal-body">
+                    <div class="xs" style="color:var(--terracotta);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
+                      Active Allocation · ${esc(d.validUntil)}
+                    </div>
+                    <h3 style="font-size:1.1rem;margin-bottom:6px;${isEditorial ? "color:#FFF;" : ""}">${esc(pubTitle)}</h3>
+                    <p class="small" style="color:${isEditorial ? "var(--ink-light-muted)" : "var(--ink-muted)"};">${esc(d.publicBenefit)}</p>
+
+                    <div class="deal-locked-strip">
+                      <div>
+                        <div class="xs" style="font-weight:700;color:${isEditorial ? "#F6F2EC" : "var(--ink-espresso)"};">🔒 Members-Only FOB &amp; Flex MOQ</div>
+                        <div class="deal-masked-vals">${esc(d.publicMaskedRate)}</div>
+                      </div>
+                      <span class="badge badge-terracotta" style="white-space:nowrap;">Gated</span>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:auto;padding-top:14px;">
+                      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-unlock-deal="${d.id}">Unlock This Week's FOB →</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="${isEditorial ? "color:#FFF;border-color:#5A5248;" : ""}" data-action="openOtp">Sign In</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="deal-footer-note">
+            <div class="small">
+              ${tradeOn
+                ? `<strong>Weekly Trade Digest Active:</strong> Approved members receive Monday 09:00 HKT allocation alerts with exact FOB sheets and remaining 40HQ slot counts directly from U2 Living.`
+                : `<strong>Why sign up today?</strong> Approved trade buyers receive Monday 09:00 HKT early access to weekly factory consolidation slots — with sharper FOB pricing &amp; lower mixed-container MOQs unavailable to the public.`}
+            </div>
+            ${!tradeOn
+              ? `<button type="button" class="btn btn-dark btn-sm" data-unlock-deal="wk-all">Apply for Weekly Deal Access (2 Min) →</button>`
+              : `<button type="button" class="btn btn-sage btn-sm" data-action="openQuote">Review Active 40HQ Quote →</button>`}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // HOME PAGE (Swipable 5-Slide Carousel + 4-Stat Band + Weekly Top Deals + 4 Categories + Mode-Specific Showcase + Unlock Box + Testimonials + FAQ)
   function renderHome() {
     const slides = DATA.heroSlides;
     const isEditorial = state.mode === "public-c";
@@ -443,7 +575,9 @@
         <div class="carousel-track" id="carouselTrack" style="transform:translateX(-${state.slideIndex * 100}%);">
           ${slides.map((s, idx) => `
             <div class="carousel-slide ${isEditorial ? "editorial-mood" : ""}" aria-hidden="${idx !== state.slideIndex}">
-              <img src="${esc(s.img)}" alt="${esc(loc(s.title))}" ${idx === 0 ? "" : 'loading="lazy"'}>
+              ${s.video
+                ? `<video autoplay muted loop playsinline preload="auto" poster="${esc(s.img)}" aria-hidden="true"><source src="${esc(s.video)}" type="video/mp4"></video><span class="hero-film-badge"><span class="hero-film-dot"></span>Live Mood Film · AI Demo</span>`
+                : `<img src="${esc(s.img)}" alt="${esc(loc(s.title))}" ${idx === 0 ? "" : 'loading="lazy"'}>`}
               <div class="carousel-scrim"></div>
               <div class="carousel-content">
                 <div class="container">
@@ -487,6 +621,9 @@
           `).join("")}
         </div>
       </section>
+
+      <!-- Weekly Top Deals — Two-Layer (Public Teaser vs. Trade Member Allocation) -->
+      ${renderWeeklyDealsSection()}
 
       <!-- 4 Core Category Tiles -->
       <section class="section">
@@ -1410,9 +1547,10 @@
 
       ${state.quote.map((item, idx) => {
         const p = getProduct(item.productId);
-        const unitPrice = getUnitPrice(p, item.qty);
-        const belowMoq = item.qty < p.moq;
-        const step = p.moq >= 50 ? 10 : 5;
+        const unitPrice = item.promoPrice != null ? item.promoPrice : getUnitPrice(p, item.qty);
+        const effMoq = item.promoMoq != null ? item.promoMoq : p.moq;
+        const belowMoq = item.qty < effMoq;
+        const step = effMoq >= 50 ? 10 : 5;
         return `
           <div class="quote-item">
             <img src="${esc(p.img)}" alt="${esc(p.name)}" class="${p.cropClass || ""}">
@@ -1421,6 +1559,7 @@
                 <div>
                   <span class="sku-code">${esc(p.sku)}</span>
                   <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}" style="margin-left:4px;font-size:0.65rem;padding:2px 6px;">${esc(p.port)}</span>
+                  ${item.weeklyDeal ? `<span class="badge badge-terracotta" style="margin-left:4px;font-size:0.63rem;padding:2px 6px;">Weekly Deal</span>` : ""}
                   <div style="font-weight:600;font-size:0.86rem;margin-top:2px;">${esc(p.name)}</div>
                   <div class="xs muted">${esc(item.swatch)} · ${(p.cbm * item.qty).toFixed(2)} CBM</div>
                 </div>
@@ -1435,10 +1574,10 @@
                 </div>
                 <div style="text-align:right;">
                   <div style="font-weight:700;font-size:0.9rem;">$${(unitPrice * item.qty).toLocaleString()}</div>
-                  <div class="xs muted">$${unitPrice}/unit</div>
+                  <div class="xs muted">$${unitPrice}/unit${item.weeklyDeal ? " (Weekly)" : ""}</div>
                 </div>
               </div>
-              ${belowMoq ? `<div class="xs" style="color:var(--amber);font-weight:600;margin-top:5px;">⚠ Below MOQ (${p.moq} units)</div>` : ""}
+              ${belowMoq ? `<div class="xs" style="color:var(--amber);font-weight:600;margin-top:5px;">⚠ Below MOQ (${effMoq} units)</div>` : ""}
             </div>
           </div>
         `;
@@ -1576,6 +1715,7 @@
   // Carousel Engine (Swipe + Autoplay + Hover Pause + Dots + Arrows)
   function stopCarouselTimer() {
     if (state.carouselTimer) {
+      clearTimeout(state.carouselTimer);
       clearInterval(state.carouselTimer);
       state.carouselTimer = null;
     }
@@ -1583,9 +1723,11 @@
   function startCarouselTimer() {
     stopCarouselTimer();
     if (state.route !== "home" || state.carouselPaused) return;
-    state.carouselTimer = setInterval(() => {
+    const delay = DATA.heroSlides[state.slideIndex] && DATA.heroSlides[state.slideIndex].video ? 11000 : 6000;
+    state.carouselTimer = setTimeout(() => {
       goToSlide((state.slideIndex + 1) % DATA.heroSlides.length);
-    }, 6000);
+      startCarouselTimer();
+    }, delay);
   }
   function goToSlide(idx) {
     const total = DATA.heroSlides.length;
@@ -2245,6 +2387,54 @@
       return;
     }
     if (target.dataset.addQuote) { addToQuote(target.dataset.addQuote); return; }
+    if (target.dataset.dealsLayer) {
+      state.mode = target.dataset.dealsLayer;
+      renderAll();
+      setTimeout(() => {
+        const el = document.getElementById("weeklyDealsSection");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
+      showToast(state.mode === "trade" ? "Unlocked Trade Member Weekly Deals (Tier 2)" : "Switched to Public Teaser View");
+      return;
+    }
+    if (target.dataset.unlockDeal) {
+      const did = target.dataset.unlockDeal;
+      const deal = (DATA.weeklyDeals || []).find(d => d.id === did);
+      state.apply.notes = deal
+        ? `Interested in unlocking this week's trade allocation: ${deal.publicTitleA} (${deal.publicRibbon}).`
+        : "Interested in receiving Monday 09:00 HKT Weekly Trade Allocations & container consolidation rates.";
+      state.route = "apply";
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Weekly Deal interest pre-filled in Trade Application");
+      return;
+    }
+    if (target.dataset.addDeal) {
+      const deal = (DATA.weeklyDeals || []).find(d => d.id === target.dataset.addDeal);
+      if (deal) {
+        const p = getProduct(deal.productId);
+        const existing = state.quote.find(q => q.productId === p.id);
+        if (existing) {
+          existing.qty += deal.promoMoq;
+          existing.promoPrice = deal.promoPrice;
+          existing.promoMoq = deal.promoMoq;
+          existing.weeklyDeal = true;
+        } else {
+          state.quote.push({
+            productId: p.id,
+            qty: deal.promoMoq,
+            swatch: p.swatches[0],
+            promoPrice: deal.promoPrice,
+            promoMoq: deal.promoMoq,
+            weeklyDeal: true
+          });
+        }
+        renderHeader();
+        showToast(`Weekly Deal added: ${deal.promoMoq} × ${p.sku} at $${deal.promoPrice}/unit!`);
+        openQuoteDrawer();
+      }
+      return;
+    }
     if (target.dataset.addFiller) {
       const fid = target.dataset.addFiller;
       const fqty = parseInt(target.dataset.fillerQty, 10) || 20;

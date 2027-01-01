@@ -236,11 +236,30 @@ p:last-child { margin-bottom: 0; }
 }
 .carousel-slide img {
   width: 100%; height: 100%; object-fit: cover; object-position: center;
-  filter: brightness(0.68);
+  filter: brightness(0.74); display: block;
 }
-.carousel-slide.editorial-mood img {
+.carousel-slide video {
+  width: 100%; height: 100%; object-fit: cover; object-position: 58% 42%;
+  filter: brightness(0.96); display: block;
+}
+.carousel-slide:has(video) .carousel-scrim {
+  background: linear-gradient(95deg, rgba(18,15,12,0.74) 0%, rgba(18,15,12,0.44) 36%, rgba(18,15,12,0.06) 64%, rgba(18,15,12,0.08) 100%);
+}
+.carousel-slide:has(video) .carousel-copy { max-width: 500px; }
+.carousel-slide.editorial-mood img,
+.carousel-slide.editorial-mood video {
   filter: brightness(0.48) contrast(1.08); transform: scale(1.08);
 }
+.hero-film-badge {
+  position: absolute; top: 18px; right: 24px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(23, 21, 19, 0.72); color: #F6F2EC;
+  border: 1px solid rgba(255, 255, 255, 0.24); backdrop-filter: blur(6px);
+  padding: 5px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hero-film-dot { width: 7px; height: 7px; border-radius: 50%; background: #E29B87; animation: pulseDot 2s infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .carousel-scrim {
   position: absolute; inset: 0;
   background: linear-gradient(95deg, rgba(18,15,12,0.84) 0%, rgba(18,15,12,0.48) 54%, rgba(18,15,12,0.18) 100%);
@@ -677,6 +696,93 @@ p:last-child { margin-bottom: 0; }
 }
 .decision-banner-stop {
   background: #3B1818; border: 1.5px solid #F87171; border-radius: 12px; padding: 18px 20px; color: #FEF2F2;
+}
+
+/* Weekly Top Deals — Two-Layer Public Teaser vs. Trade Member Allocation */
+.weekly-deals-band {
+  background: linear-gradient(180deg, #FBF8F3 0%, #F4ECE1 100%);
+  border-bottom: 1px solid var(--border);
+}
+.weekly-deals-band.editorial-dark {
+  background: linear-gradient(180deg, #1E1B18 0%, #151311 100%);
+  border-bottom-color: #2E2924;
+}
+.weekly-meta-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.weekly-live-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 11px; border-radius: 999px;
+  background: #F6E6DF; color: var(--terracotta-dark); border: 1px solid #E5C2B4;
+}
+.weekly-live-pill.trade-on {
+  background: #E2F1E8; color: var(--sage); border-color: #B4D7C3;
+}
+.weekly-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulseDot 2s infinite;
+}
+.deal-card {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;
+}
+.deal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.deal-card.editorial-card { background: #221F1C; border-color: #38322C; color: var(--ink-light); }
+.deal-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-warm); }
+.deal-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+.deal-card:hover .deal-media img { transform: scale(1.03); }
+.deal-ribbon {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  background: rgba(23, 21, 19, 0.84); color: #F6F2EC; backdrop-filter: blur(6px);
+  padding: 4px 10px; border-radius: 999px; font-size: 0.69rem; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.16);
+}
+.deal-save-pill {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  background: var(--terracotta); color: #FFF;
+  padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(180, 85, 62, 0.35);
+}
+.deal-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.deal-locked-strip {
+  margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+  background: linear-gradient(135deg, #F4EEE5 0%, #EFE5D8 100%);
+  border: 1px dashed #CBBBA6;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.deal-card.editorial-card .deal-locked-strip {
+  background: rgba(255,255,255,0.05); border-color: #4D453D;
+}
+.deal-masked-vals {
+  font-family: Consolas, monospace; font-size: 0.77rem; font-weight: 700;
+  letter-spacing: 0.03em; color: var(--ink-muted);
+  filter: blur(0.3px);
+}
+.deal-card.editorial-card .deal-masked-vals { color: #CFC6B9; }
+.deal-price-box {
+  margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+  background: #FBF7F1; border: 1px solid #E5D7C6;
+}
+.deal-price-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.deal-promo-usd {
+  font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--terracotta-dark); line-height: 1.1;
+}
+.deal-std-usd {
+  font-size: 0.85rem; color: var(--ink-muted); text-decoration: line-through; margin-left: 6px;
+}
+.deal-slots-wrap { margin-top: 10px; }
+.deal-slots-bar { height: 6px; background: #E7DDD0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.deal-slots-fill { height: 100%; background: linear-gradient(90deg, var(--terracotta) 0%, #D97706 100%); border-radius: 999px; }
+.deal-footer-note {
+  margin-top: 18px; padding: 14px 18px; border-radius: 12px;
+  background: rgba(23, 21, 19, 0.04); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.weekly-deals-band.editorial-dark .deal-footer-note {
+  background: rgba(255,255,255,0.04); border-color: #38322C; color: var(--ink-light-muted);
 }
 
 /* 3D Showroom Teaser Card */

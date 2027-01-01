@@ -199,7 +199,8 @@ window.U2_DATA = {
   heroSlides: [
     {
       id: "brand-hero",
-      img: "assets/hero-terracotta-modular.jpg",
+      img: "assets/hero-mood-poster.jpg",
+      video: "assets/u2-hero-mood-reel.mp4",
       eyebrow: { en: "U2 Living · Est. 1996 · Hong Kong Export Partner", "zh-Hant": "U2 Living · 始於 1996 · 香港專業家具出口夥伴", "zh-Hans": "U2 Living · 始于 1996 · 香港专业家具出口伙伴" },
       title: { en: "Reliable Furniture Sourcing for Serious Trade Buyers.", "zh-Hant": "專為國際專業買家打造的可靠家具採購夥伴。", "zh-Hans": "专为国际专业买家打造的可靠家具采购伙伴。" },
       body: { en: "Curated Bono, Euroline, U2 Dining, U2 Bedroom, and U2 Outdoor collections backed by 30 years of Hong Kong export management and audited Dongguan & Haining QC.", "zh-Hant": "橫跨 Bono、Euroline、U2 Dining、U2 Bedroom 與 U2 Outdoor 系列，結合 30 年香港出口管理與東莞、海寧嚴格品管。", "zh-Hans": "横跨 Bono、Euroline、U2 Dining、U2 Bedroom 与 U2 Outdoor 系列，结合 30 年香港出口管理与东莞、海宁严格品控。" },
@@ -913,6 +914,72 @@ window.U2_DATA = {
         { x: 68, y: 46, productId: "pod-09", publicSeries: "U2 Outdoor Signature Pod" },
         { x: 82, y: 68, productId: "ws-x1", publicSeries: "U2 Outdoor Coastal Deck" }
       ]
+    }
+  ],
+
+  // WEEKLY TOP DEALS (Two-Layer Architecture: Public Teaser vs. Approved Trade Member Allocation)
+  // Layer 1 (Public): Zero SKU codes, zero USD prices, zero MOQ/CBM specs — qualitative trade slot benefits + frosted rate teaser.
+  // Layer 2 (Trade Member): Exact SKU, FOB port, weekly promo FOB vs standard Tier 2 FOB, Flex MOQ, remaining 40HQ slots & 1-click quote add.
+  weeklyDeals: [
+    {
+      id: "wk-motion",
+      productId: "bono-306",
+      img: "assets/recliner-mustard.webp",
+      publicRibbon: "Factory Consolidation Slot",
+      publicTitleA: "Bono Motion Seating · Weekly Allocation",
+      publicTitleB: "Living Area · Motion Container Slot",
+      publicTitleC: "Upholstered Motion · Trade Allocation",
+      publicBenefit: "Preferential 40HQ tier rate + reduced mixed-container entry on pre-booked performance chenille dye lots.",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs · Save ••%",
+      tradeHook: "Pre-booked Dongguan fabric run — lower mixed-container entry & 11% sharper FOB this week only.",
+      promoPrice: 159,
+      standardPrice: 178,
+      savingsPct: 11,
+      savingsPer40hq: 2622,
+      promoMoq: 12,
+      slotsLeft: 2,
+      slotsTotal: 4,
+      validUntil: "Fri · 18:00 HKT"
+    },
+    {
+      id: "wk-dining",
+      productId: "solis-180",
+      img: "assets/dining-terracotta.webp",
+      publicRibbon: "Pre-Booked Stone Batch",
+      publicTitleA: "U2 Dining · Sintered Stone Run",
+      publicTitleB: "Dining Space · Stone Container Slot",
+      publicTitleC: "Mineral Surface · Trade Allocation",
+      publicBenefit: "Pre-cut Carrara-vein sintered stone batch with prioritized Dongguan packing and sharper FOB container economics.",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• sets · Save ••%",
+      tradeHook: "Batch-cut 12mm sintered stone allocation — priority 35-day dispatch & 10% below standard Tier 2 FOB.",
+      promoPrice: 312,
+      standardPrice: 348,
+      savingsPct: 10,
+      savingsPer40hq: 3528,
+      promoMoq: 10,
+      slotsLeft: 1,
+      slotsTotal: 3,
+      validUntil: "Fri · 18:00 HKT"
+    },
+    {
+      id: "wk-outdoor",
+      productId: "pod-09",
+      img: "assets/outdoor-pod.webp",
+      publicRibbon: "High-Yield Filler Slot",
+      publicTitleA: "U2 Outdoor · Resort Seating Run",
+      publicTitleB: "Outdoor Lounge · Seasonal Slot",
+      publicTitleC: "All-Weather Weave · Trade Allocation",
+      publicBenefit: "Nested KD export packaging engineered for high-margin seasonal resort orders and container-yield top-ups.",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs · Save ••%",
+      tradeHook: "Haining pre-season KD batch — half the usual MOQ & 11% weekly trade reduction (FOB Ningbo).",
+      promoPrice: 79,
+      standardPrice: 89,
+      savingsPct: 11,
+      savingsPer40hq: 1960,
+      promoMoq: 20,
+      slotsLeft: 3,
+      slotsTotal: 5,
+      validUntil: "Fri · 18:00 HKT"
     }
   ],
 
