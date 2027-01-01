@@ -18,6 +18,13 @@
     carouselPaused: false,
     carouselTimer: null,
 
+    // Weekly Top Deals (Luxury Escapes-inspired filters, wishlist, live countdown & unlock modal)
+    dealFilter: "all",
+    savedDealIds: [],
+    activeUnlockDealId: null,
+    countdownBaseTs: Date.now(),
+    countdownTimer: null,
+
     // Trade Catalogue Filters (targeted DOM update to prevent focus loss)
     filterCat: "all",
     filterPort: "all",
@@ -425,115 +432,189 @@
     `;
   }
 
-  // WEEKLY TOP DEALS SECTION (Two-Layer Anti-Copying Funnel)
+  function formatCountdown(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = s % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`;
+  }
+
+  function startDealCountdowns() {
+    if (state.countdownTimer) clearInterval(state.countdownTimer);
+    state.countdownTimer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - state.countdownBaseTs) / 1000);
+      document.querySelectorAll("[data-countdown-base]").forEach(el => {
+        const base = parseInt(el.dataset.countdownBase, 10) || 0;
+        el.textContent = formatCountdown(base - elapsed);
+      });
+    }, 1000);
+  }
+
+  // WEEKLY TOP DEALS SECTION (Luxury Escapes-Inspired Two-Layer Anti-Copying Funnel)
   function renderWeeklyDealsSection() {
     const tradeOn = isTrade();
     const isEditorial = !tradeOn && state.mode === "public-c";
-    const deals = DATA.weeklyDeals || [];
+    const allDeals = DATA.weeklyDeals || [];
+    const elapsed = Math.floor((Date.now() - state.countdownBaseTs) / 1000);
+    const visibleDeals = state.dealFilter === "all"
+      ? allDeals
+      : allDeals.filter(d => d.category === state.dealFilter);
+
+    const filters = [
+      { id: "all", label: `All Weekly Offers (${allDeals.length})` },
+      { id: "living", label: "Sofa & Motion" },
+      { id: "dining", label: "Dining" },
+      { id: "outdoor", label: "U2 Outdoor" },
+      { id: "hidden", label: "🔒 Hidden Member-Only" }
+    ];
 
     return `
       <section class="section weekly-deals-band ${isEditorial ? "editorial-dark" : ""}" id="weeklyDealsSection" aria-label="Weekly Trade Allocations">
         <div class="container">
-          <div class="section-head" style="margin-bottom:22px;">
+          <div class="section-head" style="margin-bottom:18px;">
             <div class="section-head-copy">
               <div class="weekly-meta-bar" style="margin-bottom:8px;">
                 <span class="weekly-live-pill ${tradeOn ? "trade-on" : ""}">
                   <span class="weekly-live-dot"></span>
                   ${tradeOn ? "Trade Member Layer · Weekly FOB Unlocked" : "Public Teaser Layer · Refreshes Every Monday"}
                 </span>
-                <span class="xs ${isEditorial ? "" : "muted"}" style="${isEditorial ? "color:#B7ADA0;" : ""}">3 Active Factory Allocations · Valid thru Fri 18:00 HKT</span>
+                <span class="xs ${isEditorial ? "" : "muted"}" style="${isEditorial ? "color:#B7ADA0;" : ""}">4 Active Factory Allocations · Limited Container Slots</span>
               </div>
-              <h2 style="${isEditorial ? "color:#FFF;" : ""}">${tradeOn ? "Weekly Top Deals — Trade Member Allocations" : "Weekly Top Deals — Active Factory Allocations"}</h2>
+              <h2 class="weekly-heading-em" style="${isEditorial ? "color:#FFF;" : ""}">
+                ${tradeOn ? "This Week's <em>Exclusive</em> Member Allocations" : "This Week's <em>Exclusive</em> Trade Allocations"}
+              </h2>
               <p style="margin-top:6px;color:${isEditorial ? "var(--ink-light-muted)" : "var(--ink-muted)"};">
                 ${tradeOn
-                  ? "Your approved Tier 2 account unlocks this week's live factory-consolidation FOB rates, reduced Flex MOQs, and remaining 40HQ container slots."
-                  : "Each Monday, U2 Living releases 3 limited factory-consolidation allocations with sharper 40HQ economics and lower mixed-container entry. Exact SKUs, MOQs & FOB rates are strictly visible to approved trade members."}
+                  ? "Your approved Tier 2 account unlocks live weekly FOB rates, reduced Flex MOQs, hidden flagship designs, and 1-click container quoting."
+                  : "Every Monday, U2 Living releases limited factory-consolidation runs with sharper 40HQ rates and lower mixed-container entry. Preview what's included below — exact SKUs, hidden designs & FOB pricing unlock upon trade approval."}
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               ${tradeOn
                 ? `<button type="button" class="btn btn-outline btn-sm" data-deals-layer="public-a">Switch to Public Teaser View</button>`
-                : `<button type="button" class="btn btn-primary btn-sm" data-deals-layer="trade">Preview Trade Member Prices →</button>`}
+                : `<button type="button" class="btn btn-primary btn-sm" data-deals-layer="trade">Preview Trade Member Layer →</button>`}
             </div>
           </div>
 
-          <div class="grid-3">
-            ${deals.map(d => {
+          <!-- Luxury Escapes-Style Inline Category Filter Pills -->
+          <div class="deal-filter-bar">
+            <div class="deal-filter-pills" role="tablist" aria-label="Filter weekly deals">
+              ${filters.map(f => `
+                <button type="button" class="deal-filter-pill ${state.dealFilter === f.id ? "active" : ""}" data-deal-filter="${f.id}">${esc(f.label)}</button>
+              `).join("")}
+            </div>
+            <span class="xs ${isEditorial ? "" : "muted"}" style="${isEditorial ? "color:#BDB3A6;" : ""}">
+              ${tradeOn ? "Tier 2 FOB active · Click any offer to add to 40HQ Quote" : "Inspired by private-club merchandising · Zero competitor price leaks"}
+            </span>
+          </div>
+
+          <div class="deals-grid-2">
+            ${visibleDeals.map(d => {
               const p = getProduct(d.productId);
+              const isSavedDeal = state.savedDealIds.includes(d.id);
+              const isHiddenBlur = !tradeOn && d.hiddenPublic;
+              const timeLeftStr = formatCountdown(d.endsInSeconds - elapsed);
+
               if (tradeOn) {
                 const usedPct = Math.round(((d.slotsTotal - d.slotsLeft) / d.slotsTotal) * 100);
                 return `
                   <article class="deal-card">
                     <div class="deal-media">
                       <img src="${esc(d.img)}" alt="${esc(p.name)}" loading="lazy">
-                      <span class="deal-ribbon">${esc(d.publicRibbon)}</span>
-                      <span class="deal-save-pill">−${d.savingsPct}% Weekly FOB</span>
+                      <span class="deal-ribbon ${d.hiddenPublic ? "hidden-pill" : ""}">${d.hiddenPublic ? "🔓 Hidden Member Offer Unlocked" : esc(d.publicRibbon)}</span>
+                      <button type="button" class="deal-wish-btn ${isSavedDeal ? "saved" : ""}" data-save-deal="${d.id}" aria-label="Save deal">${isSavedDeal ? "♥ Saved" : "♡ Save"}</button>
                     </div>
                     <div class="deal-body">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-                        <span class="sku-code">${esc(p.sku)}</span>
-                        <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}">${esc(p.port)}</span>
+                      <div class="deal-loc-row">
+                        <div>
+                          <span class="sku-code">${esc(p.sku)}</span>
+                          <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}" style="margin-left:5px;">${esc(p.port)}</span>
+                        </div>
+                        <span class="deal-countdown-pill">🔥 Ends in <span data-countdown-base="${d.endsInSeconds}">${timeLeftStr}</span></span>
                       </div>
-                      <h3 style="font-size:1.08rem;margin-bottom:4px;">${esc(p.name)}</h3>
+                      <h3 style="font-size:1.14rem;margin-bottom:4px;">${esc(p.name)}</h3>
                       <p class="xs muted">${esc(d.tradeHook)}</p>
+
+                      <ul class="deal-inclusions">
+                        ${d.publicInclusions.map(inc => `<li><span class="deal-inc-check">✓</span><span>${esc(inc)}</span></li>`).join("")}
+                      </ul>
 
                       <div class="deal-price-box">
                         <div class="deal-price-row">
                           <div>
+                            <div class="xs muted" style="margin-bottom:2px;">Weekly Member FOB (vs. Standard Tier 2)</div>
                             <span class="deal-promo-usd">$${d.promoPrice}</span>
                             <span class="deal-std-usd">$${d.standardPrice}</span>
                             <span class="xs muted"> / unit</span>
                           </div>
-                          <span class="badge badge-sage">Save ~$${d.savingsPer40hq.toLocaleString()}/40HQ</span>
+                          <div style="text-align:right;">
+                            <span class="deal-save-badge-mint">−${d.savingsPct}% OFF</span>
+                            <div class="xs" style="color:#166534;font-weight:700;margin-top:4px;">Save ~$${d.savingsPer40hq.toLocaleString()} / 40HQ</div>
+                          </div>
                         </div>
-                        <div class="xs muted" style="margin-top:6px;">
-                          <strong>Weekly Flex MOQ: ${d.promoMoq} units</strong> (std ${p.moq}) · ${p.cbm} CBM · ${p.load40hq}/40HQ
+                        <div class="xs muted" style="margin-top:8px;padding-top:8px;border-top:1px solid #EAE0D2;">
+                          <strong>Weekly Flex MOQ: ${d.promoMoq} units</strong> (std ${p.moq}) · ${p.cbm} CBM · ${p.load40hq} pcs / 40HQ
                         </div>
                       </div>
 
                       <div class="deal-slots-wrap">
                         <div style="display:flex;justify-content:space-between;" class="xs">
-                          <span style="color:var(--terracotta-dark);font-weight:700;">${d.slotsLeft} of ${d.slotsTotal} container slots left</span>
+                          <span style="color:var(--terracotta-dark);font-weight:700;">${d.slotsLeft} of ${d.slotsTotal} container slots remaining</span>
                           <span class="muted">${esc(d.validUntil)}</span>
                         </div>
-                        <div class="deal-slots-bar"><div class="deal-slots-fill" style="width:${Math.max(22, usedPct)}%"></div></div>
+                        <div class="deal-slots-bar"><div class="deal-slots-fill" style="width:${Math.max(25, usedPct)}%"></div></div>
                       </div>
 
                       <div style="display:flex;gap:8px;margin-top:auto;padding-top:14px;">
                         <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-deal="${d.id}">+ Add Deal (${d.promoMoq} pcs) to Quote</button>
-                        <button type="button" class="btn btn-outline btn-sm" data-route="product" data-product="${p.id}">Specs</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-route="product" data-product="${p.id}">View Specs</button>
                       </div>
                     </div>
                   </article>
                 `;
               }
 
+              // PUBLIC LAYER (Luxury Escapes-inspired: clear inclusions + live countdown + % savings range + blurred padlock on Hidden Offer!)
               const pubTitle = state.mode === "public-b" ? d.publicTitleB : (state.mode === "public-c" ? d.publicTitleC : d.publicTitleA);
               return `
                 <article class="deal-card ${isEditorial ? "editorial-card" : ""}">
                   <div class="deal-media">
-                    <img src="${esc(d.img)}" alt="${esc(pubTitle)}" class="${isEditorial ? "crop-editorial-detail" : ""}" loading="lazy">
-                    <span class="deal-ribbon">${esc(d.publicRibbon)}</span>
-                    <span class="deal-save-pill">Weekly Trade Slot</span>
+                    <img src="${esc(d.img)}" alt="${esc(pubTitle)}" class="${isHiddenBlur ? "deal-hidden-blur" : (isEditorial ? "crop-editorial-detail" : "")}" loading="lazy">
+                    ${isHiddenBlur ? `
+                      <div class="deal-hidden-lock-overlay">
+                        <div class="deal-lock-circle">🔒</div>
+                        <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Hidden Trade Member Offer</div>
+                        <div style="font-size:0.72rem;opacity:0.9;">Design &amp; unadvertised rate unlocked upon approval</div>
+                      </div>
+                    ` : ""}
+                    <span class="deal-ribbon ${isHiddenBlur ? "hidden-pill" : ""}">${esc(d.publicRibbon)}</span>
+                    <button type="button" class="deal-wish-btn ${isSavedDeal ? "saved" : ""}" data-save-deal="${d.id}" aria-label="Save offer">${isSavedDeal ? "♥ Saved" : "♡ Save"}</button>
                   </div>
                   <div class="deal-body">
-                    <div class="xs" style="color:var(--terracotta);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">
-                      Active Allocation · ${esc(d.validUntil)}
+                    <div class="deal-loc-row">
+                      <span class="deal-loc-text">${esc(d.locationTag)}</span>
+                      <span class="deal-countdown-pill">🔥 Ends in <span data-countdown-base="${d.endsInSeconds}">${timeLeftStr}</span></span>
                     </div>
-                    <h3 style="font-size:1.1rem;margin-bottom:6px;${isEditorial ? "color:#FFF;" : ""}">${esc(pubTitle)}</h3>
-                    <p class="small" style="color:${isEditorial ? "var(--ink-light-muted)" : "var(--ink-muted)"};">${esc(d.publicBenefit)}</p>
+                    <h3 style="font-size:1.14rem;margin-bottom:4px;${isEditorial ? "color:#FFF;" : ""}">${esc(pubTitle)}</h3>
+                    <p class="small" style="color:${isEditorial ? "var(--ink-light-muted)" : "var(--ink-muted)"};">${esc(d.publicHeadline)}</p>
+
+                    <ul class="deal-inclusions">
+                      ${d.publicInclusions.map(inc => `<li><span class="deal-inc-check">✓</span><span>${esc(inc)}</span></li>`).join("")}
+                      <li style="font-size:0.75rem;color:var(--terracotta);font-weight:700;padding-left:18px;">+ ${d.moreInclusionsCount} more trade inclusions inside</li>
+                    </ul>
+
+                    <div class="deal-save-green">
+                      ${esc(d.publicSaveHeadline)}
+                    </div>
 
                     <div class="deal-locked-strip">
                       <div>
-                        <div class="xs" style="font-weight:700;color:${isEditorial ? "#F6F2EC" : "var(--ink-espresso)"};">🔒 Members-Only FOB &amp; Flex MOQ</div>
+                        <div class="xs" style="font-weight:700;color:${isEditorial ? "#F6F2EC" : "var(--ink-espresso)"};">🔒 Member-Only Rate &amp; Flex MOQ</div>
                         <div class="deal-masked-vals">${esc(d.publicMaskedRate)}</div>
                       </div>
-                      <span class="badge badge-terracotta" style="white-space:nowrap;">Gated</span>
-                    </div>
-
-                    <div style="display:flex;gap:8px;margin-top:auto;padding-top:14px;">
-                      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-unlock-deal="${d.id}">Unlock This Week's FOB →</button>
-                      <button type="button" class="btn btn-outline btn-sm" style="${isEditorial ? "color:#FFF;border-color:#5A5248;" : ""}" data-action="openOtp">Sign In</button>
+                      <button type="button" class="btn btn-primary btn-sm" data-open-unlock-modal="${d.id}">${isHiddenBlur ? "Unlock Hidden Offer" : "Unlock Trade Rate"} →</button>
                     </div>
                   </div>
                 </article>
@@ -544,11 +625,11 @@
           <div class="deal-footer-note">
             <div class="small">
               ${tradeOn
-                ? `<strong>Weekly Trade Digest Active:</strong> Approved members receive Monday 09:00 HKT allocation alerts with exact FOB sheets and remaining 40HQ slot counts directly from U2 Living.`
-                : `<strong>Why sign up today?</strong> Approved trade buyers receive Monday 09:00 HKT early access to weekly factory consolidation slots — with sharper FOB pricing &amp; lower mixed-container MOQs unavailable to the public.`}
+                ? `<strong>Weekly Trade Digest Active:</strong> Approved members receive Monday 09:00 HKT allocation alerts with exact FOB sheets and live 40HQ slot availability directly from U2 Living.`
+                : `<strong>Free Trade Membership · Zero Obligation:</strong> Join 600+ active furniture buyers across 100+ countries to receive Monday 09:00 HKT weekly factory allocations &amp; hidden member-only offers.`}
             </div>
             ${!tradeOn
-              ? `<button type="button" class="btn btn-dark btn-sm" data-unlock-deal="wk-all">Apply for Weekly Deal Access (2 Min) →</button>`
+              ? `<button type="button" class="btn btn-dark btn-sm" data-open-unlock-modal="wk-all">Unlock Weekly Member Pricing (Free) →</button>`
               : `<button type="button" class="btn btn-sage btn-sm" data-action="openQuote">Review Active 40HQ Quote →</button>`}
           </div>
         </div>
@@ -564,19 +645,19 @@
     const sectionTitleMap = {
       "public-a": { eyebrow: "Option A · Collection Series Preview", title: "Signature Collection Series", sub: "Collection-level atmosphere only — zero SKU numbers, feature lists, materials, dimensions, or pricing exposed publicly." },
       "public-b": { eyebrow: "Option B · Styled Room Installations", title: "Curated Market Installations", sub: "Multi-piece room scenes showing aesthetic and market fit without isolating individual product lines." },
-      "public-c": { eyebrow: "Option C · Craftsmanship & Editorial Atmosphere", title: "Material Discipline & Export Craft", sub: "Moody architectural framing and close-up craftsmanship signals — deliberate luxury presentation without exposing full designs." },
-      "trade": { eyebrow: "Tier 2 Trade Highlights", title: "Featured Export-Ready SKUs", sub: "Direct access to FOB Shenzhen & FOB Ningbo container economics, MOQ tiers, and draft quote builder." }
+      "public-c": { eyebrow: "Option C · Craftsmanship & Editorial Atmosphere", title: "Material Discipline & Craftsmanship", sub: "Moody architectural framing and close-up craftsmanship signals — deliberate luxury presentation without exposing full designs." },
+      "trade": { eyebrow: "Tier 2 Trade Highlights", title: "Featured Trade SKUs", sub: "Direct access to FOB Shenzhen & FOB Ningbo container economics, MOQ tiers, and draft quote builder." }
     };
     const st = sectionTitleMap[state.mode];
 
     return `
-      <!-- Swipable Hero Carousel Banner -->
+      <!-- Swipable Hero Carousel Banner (Slides 1-3: Scale-Locked Live-Action Human Brand Films!) -->
       <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Featured U2 Living Collections">
         <div class="carousel-track" id="carouselTrack" style="transform:translateX(-${state.slideIndex * 100}%);">
           ${slides.map((s, idx) => `
             <div class="carousel-slide ${isEditorial ? "editorial-mood" : ""}" aria-hidden="${idx !== state.slideIndex}">
               ${s.video
-                ? `<video autoplay muted loop playsinline preload="auto" poster="${esc(s.img)}" aria-hidden="true"><source src="${esc(s.video)}" type="video/mp4"></video><span class="hero-film-badge"><span class="hero-film-dot"></span>Live Mood Film · AI Demo</span>`
+                ? `<video ${idx === state.slideIndex ? "autoplay" : ""} muted loop playsinline preload="${idx === 0 ? "auto" : "metadata"}" poster="${esc(s.img)}" aria-hidden="true"><source src="${esc(s.video)}" type="video/mp4"></video><span class="hero-film-badge"><span class="hero-film-dot"></span>${esc(s.videoBadge || "Live Mood Film · AI Demo")}</span>`
                 : `<img src="${esc(s.img)}" alt="${esc(loc(s.title))}" ${idx === 0 ? "" : 'loading="lazy"'}>`}
               <div class="carousel-scrim"></div>
               <div class="carousel-content">
@@ -641,7 +722,7 @@
               <button type="button" class="cat-tile" data-route="collections" data-cat="${cat.id}">
                 <img src="${esc(cat.img)}" alt="${esc(loc(cat.name))}" class="${isEditorial ? "crop-editorial-detail" : ""}" loading="lazy">
                 <div class="cat-tile-overlay">
-                  <div class="cat-tile-meta">${isTrade() ? esc(cat.tradeCount) : "Export Division"}</div>
+                  <div class="cat-tile-meta">${isTrade() ? esc(cat.tradeCount) : "Core Division"}</div>
                   <h3>${esc(loc(cat.name))}</h3>
                   <p>${esc(loc(cat.publicDesc))}</p>
                 </div>
@@ -1058,7 +1139,7 @@
               ` : `
                 <span class="badge badge-terracotta" style="margin-bottom:10px;">Showroom Hotspot #${state.showroomHotspotIdx + 1}</span>
                 <h3 style="margin-bottom:8px;">${esc(hs.publicSeries)}</h3>
-                <p class="small muted">Part of U2 Living's curated export division. In public preview mode, individual model codes, dimensions, container loading ratios, and FOB prices remain protected.</p>
+                <p class="small muted">Part of U2 Living's curated furniture division. In public preview mode, individual model codes, dimensions, container loading ratios, and FOB prices remain protected.</p>
                 <div class="alert-box alert-info" style="margin-top:14px;">
                   <span>🔒</span>
                   <div>Approve your trade account to unlock full hotspot specifications, signed spec sheets, and direct 40HQ container quoting inside the 3D tour.</div>
@@ -1110,7 +1191,7 @@
           <div class="grid-4">
             <div class="card"><div class="card-body"><div class="eyebrow">Stage 01</div><h3>Incoming Materials</h3><p class="small muted" style="margin-top:6px;">FSC timber moisture verification, REACH chemical compliance, and foam density checks.</p></div></div>
             <div class="card"><div class="card-body"><div class="eyebrow">Stage 02</div><h3>In-Line Frame &amp; Mechanism</h3><p class="small muted" style="margin-top:6px;">Cycle testing on recliner mechanisms, weld integrity on outdoor frames, and stitching alignment.</p></div></div>
-            <div class="card"><div class="card-body"><div class="eyebrow">Stage 03</div><h3>Pre-Shipment AQL &amp; Drop Test</h3><p class="small muted" style="margin-top:6px;">Export carton drop tests, moisture barrier inspection, and third-party SGS / BV sign-off where required.</p></div></div>
+            <div class="card"><div class="card-body"><div class="eyebrow">Stage 03</div><h3>Pre-Shipment AQL &amp; Drop Test</h3><p class="small muted" style="margin-top:6px;">Transit carton drop tests, moisture barrier inspection, and third-party SGS / BV sign-off where required.</p></div></div>
             <div class="card"><div class="card-body"><div class="eyebrow">Stage 04</div><h3>Container Loading Supervision</h3><p class="small muted" style="margin-top:6px;">Photo-documented 40HQ loading sequence, seal verification, and clean customs packing lists.</p></div></div>
           </div>
         </div>
@@ -1126,7 +1207,7 @@
         <div class="container">
           <div class="grid-2" style="align-items:center;margin-bottom:48px;">
             <div>
-              <div class="eyebrow">Established 1996 · Hong Kong Export Heritage</div>
+              <div class="eyebrow">Established 1996 · 30+ Years in B2B Furniture</div>
               <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:14px;">30+ Years Bridging Asian Craftsmanship &amp; Global Retail Floors.</h1>
               <p class="muted">Founded in 1996, U2 Living serves over 600 active customers across 100+ countries — spanning North &amp; South America, Europe, the Middle East, Asia, Africa, and Oceania across our proprietary <strong>bono</strong>, <strong>EUROLINE</strong>, <strong>U2 Dining</strong>, <strong>U2 Bedroom / SleepMaster</strong>, and <strong>U2 Outdoor</strong> lines.</p>
               <p class="muted">Guided by Integrity, Passion, Innovation, Service, Responsibility, and Honesty, U2 Living also gives back through community charity foundations supporting underprivileged children and school-building initiatives.</p>
@@ -1157,7 +1238,7 @@
             <div class="section-head-copy">
               <div class="eyebrow">Direct Trade Support</div>
               <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);">Contact U2 Living</h1>
-              <p class="muted" style="margin-top:8px;">Reach our export team by email, WhatsApp Business, or WeCom. Factory visits in Dongguan and Haining are arranged by appointment for verified trade accounts.</p>
+              <p class="muted" style="margin-top:8px;">Reach U2 Living by email, WhatsApp Business, or WeCom. Factory visits in Dongguan and Haining are arranged by appointment for verified trade accounts.</p>
             </div>
           </div>
 
@@ -1165,7 +1246,7 @@
             <div class="card"><div class="card-body">
               <div class="eyebrow">Headquarters &amp; Sales</div>
               <h3>U2 Living Direct Contact</h3>
-              <p class="small muted" style="margin-top:8px;">Direct commercial team for trade onboarding, container quoting, compliance documentation, and export scheduling.</p>
+              <p class="small muted" style="margin-top:8px;">Direct support for trade onboarding, container quoting, compliance documentation, and production scheduling.</p>
               <p class="small" style="margin-top:10px;"><strong>Email:</strong> Sales@u2living.com<br><strong>Phone:</strong> +86 769 27380293<br><strong>Hours:</strong> Mon–Fri, 09:00–18:00 HKT</p>
             </div></div>
             <div class="card"><div class="card-body">
@@ -1174,7 +1255,7 @@
               <div style="display:flex;gap:14px;align-items:center;margin-top:10px;">
                 <img src="assets/u2-wechat-qr.png" alt="U2 Living Official WeChat QR" style="width:86px;height:86px;border-radius:8px;border:1px solid var(--border);flex-shrink:0;">
                 <div>
-                  <p class="small" style="margin-bottom:6px;"><strong>WhatsApp / WeCom:</strong><br>Official Trade Desk (TBC)</p>
+                  <p class="small" style="margin-bottom:6px;"><strong>WhatsApp / WeCom:</strong><br>U2 Living Official Contact (TBC)</p>
                   <button type="button" class="btn btn-sage btn-sm" id="waClickBtn">Open WhatsApp</button>
                 </div>
               </div>
@@ -1364,7 +1445,7 @@
                       <div class="eyebrow" style="margin-bottom:2px;">Active Draft RFQ · Q-2704</div>
                       <h3>Container Quote Builder</h3>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="dashQuoteEditBtn">Edit &amp; Export U2 RFQ PDF</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="dashQuoteEditBtn">Edit &amp; Download U2 RFQ PDF</button>
                   </div>
 
                   <div class="cbm-box" style="margin-top:8px;">
@@ -1450,7 +1531,7 @@
                 <div class="card-body" style="padding:22px;">
                   <div class="eyebrow">Dedicated Contact</div>
                   <h3 style="margin-bottom:4px;">${esc(state.buyer.accountMgr)}</h3>
-                  <p class="xs muted">U2 Living · Direct Export Liaison</p>
+                  <p class="xs muted">U2 Living · Direct Trade Contact</p>
                   <p class="small muted" style="margin-top:10px;">For custom fabric options, multi-port logistics, or factory visits in Dongguan &amp; Haining:</p>
                   <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
                     <button type="button" class="btn btn-sage btn-sm" id="portalWaBtn">Message on WhatsApp Business</button>
@@ -1632,11 +1713,11 @@
   function renderLegalModal() {
     document.getElementById("legalModalBody").innerHTML = `
       <h4 style="margin:0 0 6px;">Hong Kong PDPO Baseline &amp; International Compliance</h4>
-      <p class="small muted">U2 Living processes B2B trade inquiries solely for account verification, wholesale quoting, and export logistics. Declined trade applications are retained for a maximum of <strong>12 months</strong> before deletion.</p>
+      <p class="small muted">U2 Living processes B2B trade inquiries solely for account verification, wholesale quoting, and shipment logistics. Declined trade applications are retained for a maximum of <strong>12 months</strong> before deletion.</p>
       <h4 style="margin:14px 0 6px;">Confidential Trade Pricing &amp; Anti-Scraping Terms</h4>
       <p class="small muted">Approved trade accounts agree not to republish U2 Living wholesale price sheets, SKU dimensions, or gated product documentation to public marketplaces or third-party factories.</p>
       <h4 style="margin:14px 0 6px;">Legacy Category Notice</h4>
-      <p class="small muted">U2 Living focuses on four core export divisions (Motion &amp; Living, Contemporary Dining, U2 Italia Bedroom, U2 Outdoor). Legacy inquiries for archived Electrical or Accessories lines are handled directly via <code>trade@u2living.com</code>.</p>
+      <p class="small muted">U2 Living focuses on four core furniture divisions (Motion &amp; Living, Contemporary Dining, U2 Italia Bedroom, U2 Outdoor). Legacy inquiries for archived Electrical or Accessories lines are handled directly via <code>trade@u2living.com</code>.</p>
     `;
   }
 
@@ -1685,12 +1766,52 @@
     `;
   }
 
+  function renderUnlockDealModal() {
+    const deal = (DATA.weeklyDeals || []).find(d => d.id === state.activeUnlockDealId);
+    const body = document.getElementById("unlockDealModalBody");
+    if (!body) return;
+    const titleLine = deal ? `${deal.publicTitleA} (Save up to ${deal.savingsPct}%)` : "All 4 Weekly Factory Allocations (Up to 14% Off Standard Tier 2)";
+    body.innerHTML = `
+      <div class="badge badge-terracotta" style="margin-bottom:10px;">${deal && deal.hiddenPublic ? "🔒 Hidden Member-Only Offer" : "🔥 Weekly Trade Allocation"}</div>
+      <div style="font-weight:700;font-size:0.98rem;margin-bottom:10px;">${esc(titleLine)}</div>
+      <ul class="deal-inclusions" style="margin-bottom:12px;">
+        <li><span class="deal-inc-check">✓</span><span>Unlock weekly factory-direct FOB rates &amp; reduced Flex MOQs</span></li>
+        <li><span class="deal-inc-check">✓</span><span>Reveal hidden flagship designs &amp; 200+ trade SKUs with 40HQ calculator</span></li>
+        <li><span class="deal-inc-check">✓</span><span>Receive Monday 09:00 HKT early access &amp; priority fabric swatch kit</span></li>
+      </ul>
+      <div class="unlock-trust-row">
+        <span>🏛 Est. 1996</span>
+        <span>🌍 600+ Active Customers</span>
+        <span>✓ 100+ Countries</span>
+      </div>
+      <div class="field">
+        <label for="unlockEmailInput">Company Email Address</label>
+        <input id="unlockEmailInput" class="input" type="email" value="${esc(state.apply.email)}" placeholder="buyer@yourfurniturestore.com">
+        <div class="xs muted" style="margin-top:4px;">We'll check if you already have a trade account or pre-fill your 2-minute application.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-primary" style="width:100%;" id="unlockDealContinueBtn">Continue to Unlock Trade Pricing →</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" id="unlockDealOtpBtn">Already Approved? Sign In with 6-Digit OTP</button>
+      </div>
+    `;
+  }
+
   // Drawer & Modal Controls
   function closeOverlays() {
     document.getElementById("backdrop").classList.remove("open");
     document.getElementById("quoteDrawer").classList.remove("open");
     document.getElementById("otpModal").classList.remove("open");
     document.getElementById("legalModal").classList.remove("open");
+    const udm = document.getElementById("unlockDealModal");
+    if (udm) udm.classList.remove("open");
+  }
+  function openUnlockDealModal(dealId) {
+    closeOverlays();
+    state.activeUnlockDealId = dealId;
+    renderUnlockDealModal();
+    document.getElementById("backdrop").classList.add("open");
+    const udm = document.getElementById("unlockDealModal");
+    if (udm) udm.classList.add("open");
   }
   function openQuoteDrawer() {
     closeOverlays();
@@ -1723,7 +1844,8 @@
   function startCarouselTimer() {
     stopCarouselTimer();
     if (state.route !== "home" || state.carouselPaused) return;
-    const delay = DATA.heroSlides[state.slideIndex] && DATA.heroSlides[state.slideIndex].video ? 11000 : 6000;
+    const activeSlide = DATA.heroSlides[state.slideIndex];
+    const delay = activeSlide && activeSlide.dwellMs ? activeSlide.dwellMs : (activeSlide && activeSlide.video ? 12500 : 6000);
     state.carouselTimer = setTimeout(() => {
       goToSlide((state.slideIndex + 1) % DATA.heroSlides.length);
       startCarouselTimer();
@@ -1736,7 +1858,18 @@
     if (track) {
       track.style.transform = `translateX(-${state.slideIndex * 100}%)`;
       const slides = track.querySelectorAll(".carousel-slide");
-      slides.forEach((el, i) => el.setAttribute("aria-hidden", String(i !== state.slideIndex)));
+      slides.forEach((el, i) => {
+        const isCurrent = i === state.slideIndex;
+        el.setAttribute("aria-hidden", String(!isCurrent));
+        const vid = el.querySelector("video");
+        if (vid) {
+          if (isCurrent) {
+            try { vid.currentTime = 0; vid.play().catch(() => {}); } catch (_) {}
+          } else {
+            try { vid.pause(); } catch (_) {}
+          }
+        }
+      });
     }
     document.querySelectorAll("#carouselDots .carousel-dot").forEach((dot, i) => {
       dot.classList.toggle("active", i === state.slideIndex);
@@ -2397,6 +2530,43 @@
       showToast(state.mode === "trade" ? "Unlocked Trade Member Weekly Deals (Tier 2)" : "Switched to Public Teaser View");
       return;
     }
+    if (target.dataset.dealFilter) {
+      state.dealFilter = target.dataset.dealFilter;
+      renderAll();
+      setTimeout(() => {
+        const el = document.getElementById("weeklyDealsSection");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 20);
+      return;
+    }
+    if (target.dataset.saveDeal) {
+      const did = target.dataset.saveDeal;
+      const pos = state.savedDealIds.indexOf(did);
+      if (pos >= 0) { state.savedDealIds.splice(pos, 1); showToast("Removed deal from saved watchlist"); }
+      else { state.savedDealIds.push(did); showToast("Saved to your weekly watchlist"); }
+      renderAll();
+      return;
+    }
+    if (target.dataset.openUnlockModal) {
+      openUnlockDealModal(target.dataset.openUnlockModal);
+      return;
+    }
+    if (target.id === "closeUnlockDealBtn") { closeOverlays(); return; }
+    if (target.id === "unlockDealOtpBtn") { openOtpModal(); return; }
+    if (target.id === "unlockDealContinueBtn") {
+      const em = (document.getElementById("unlockEmailInput").value || "").trim();
+      if (em) state.apply.email = em;
+      const deal = (DATA.weeklyDeals || []).find(d => d.id === state.activeUnlockDealId);
+      state.apply.notes = deal
+        ? `Requesting trade approval to unlock weekly allocation: ${deal.publicTitleA} (up to ${deal.savingsPct}% off).`
+        : "Requesting trade approval to unlock Monday 09:00 HKT Weekly Factory Allocations & Hidden Member Offers.";
+      closeOverlays();
+      state.route = "apply";
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Company email & weekly deal interest pre-filled");
+      return;
+    }
     if (target.dataset.unlockDeal) {
       const did = target.dataset.unlockDeal;
       const deal = (DATA.weeklyDeals || []).find(d => d.id === did);
@@ -2768,5 +2938,6 @@
 
   // Boot
   renderAll();
+  startDealCountdowns();
   applyUrlShotPreset();
 })();

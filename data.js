@@ -31,13 +31,13 @@ window.U2_DATA = {
       modeBannerC: "Public Option C (Editorial Craft & Atmosphere) — Moody architectural framing & craftsmanship crops (no cheap blur). Pure brand stature.",
       modeBannerTrade: "Trade Member (Tier 2 · Phase 2 Preview) — Full gated catalogue unlocked: SKU codes, CBM, 40HQ loading, MOQ, FOB Shenzhen/Ningbo & live container quote builder.",
       stats: [
-        { num: "Est. 1996", label: "30+ Years Exporting from Hong Kong" },
+        { num: "Est. 1996", label: "30+ Years in B2B Furniture" },
         { num: "600+", label: "Active Customers Worldwide" },
         { num: "100+", label: "Countries & Regions Served" },
         { num: "FSC · SGS · UL · CE", label: "Audited Timber, Fabric & Motion Compliance" }
       ],
       catEyebrow: "Four Core Divisions",
-      catHeading: "Export-Ready Furniture Programs Across Four Categories",
+      catHeading: "Trade Furniture Collections Across Four Categories",
       catSubPublic: "200+ trade SKUs across indoor living, dining, bedroom, and outdoor programs. Curated atmosphere shown publicly; full specifications reserved for approved trade buyers.",
       catSubTrade: "Full Tier 2 trade catalogue active. Filter by category or FOB loading port and build mixed-container quotes.",
       unlockEyebrow: "Trade Membership Value",
@@ -63,7 +63,7 @@ window.U2_DATA = {
       showroomTitle: "3D Virtual Showroom (24/7 Self-Serve)",
       showroomSubPublic: "Explore curated room setups at your own pace. Tap any pulsing hotspot to preview the collection atmosphere — full specs and pricing unlock after trade approval.",
       showroomSubTrade: "Tap any pulsing hotspot to inspect exact SKU specs, FOB port, Tier 2 pricing, and add directly to your active 40HQ draft quote.",
-      footerTag: "Hong Kong export trading partner connecting verified furniture importers and hospitality groups with audited Dongguan & Haining manufacturing.",
+      footerTag: "B2B furniture trade partner connecting verified retailers, importers, and hospitality groups with audited Dongguan & Haining manufacturing.",
       footerLegal: "Privacy Policy (PDPO/GDPR) · Terms of Trade · Cookie Policy",
       swipeHint: "Swipe or use arrows",
       lockedCta: "Full specs, container loading & FOB pricing available to approved trade members",
@@ -93,25 +93,25 @@ window.U2_DATA = {
       modeBannerC: "公開方案 C（高定工藝細節）— 深色建築感構圖與工藝特寫（拒絕廉價模糊圖），純粹展現品牌質感。",
       modeBannerTrade: "貿易會員模式（Tier 2 · 第二階段預覽）— 已解鎖完整貿易目錄：SKU 型號、CBM 材積、40HQ 裝櫃量、MOQ、深圳／寧波 FOB 港口及即時裝櫃試算。",
       stats: [
-        { num: "30+", label: "年香港家具出口貿易經驗" },
+        { num: "30+", label: "年國際家具貿易經驗" },
         { num: "600+", label: "全球活躍貿易買家合作夥伴" },
         { num: "100+", label: "產品遠銷國家與地區" },
         { num: "SGS · BV · REACH · FSC", label: "認證工廠與環保合規標準" }
       ],
       catEyebrow: "四大核心產品線",
       catHeading: "專為國際批發與酒店專案打造的家具方案",
-      catSubPublic: "涵蓋客廳、餐廳、臥室與戶外四大類別逾 200 款出口型號。公開網站僅呈現精選空間氛圍；完整規格與報價僅供審核通過之貿易會員瀏覽。",
+      catSubPublic: "涵蓋客廳、餐廳、臥室與戶外四大類別逾 200 款貿易型號。公開網站僅呈現精選空間氛圍；完整規格與報價僅供審核通過之貿易會員瀏覽。",
       catSubTrade: "已開啟 Tier 2 貿易會員完整目錄。可依分類與 FOB 裝船港篩選並建立拼櫃詢價單。",
       unlockEyebrow: "貿易會員專屬權益",
       unlockTitle: "通過審核之貿易會員可解鎖完整採購平台",
       unlockSub: "為保護零售與酒店合作夥伴免受同業抄襲與價格外洩，所有產品編號、材積與報價均採審核制存取。",
       unlockItems: [
-        "完整產品目錄 — 四大類別逾 200 款出口 SKU",
+        "完整產品目錄 — 四大類別逾 200 款貿易 SKU",
         "透明裝櫃經濟數據 — CBM 材積、40HQ/20GP 裝櫃數與 MOQ",
         "深圳／寧波雙港口分級 FOB 報價",
         "拼櫃詢價建構器與即時 40HQ 貨櫃裝載率試算",
         "全天候自助式 3D 虛擬展廳（含產品規格面板）",
-        "香港專屬客戶經理與樣品寄送申請",
+        "U2 Living 專屬對接與樣品寄送申請",
         "限時簽章規格書 PDF 與工廠認證文件下載"
       ],
       unlockApproval: "審核通常於 2–3 個工作天內完成。",
@@ -155,25 +155,25 @@ window.U2_DATA = {
       modeBannerC: "公开方案 C（高定工艺细节）— 深色建筑感构图与工艺特写（拒绝廉价模糊图），纯粹展现品牌质感。",
       modeBannerTrade: "贸易会员模式（Tier 2 · 第二阶段预览）— 已解锁完整贸易目录：SKU 型号、CBM 材积、40HQ 装柜量、MOQ、深圳／宁波 FOB 港口及实时装柜试算。",
       stats: [
-        { num: "30+", label: "年香港家具出口贸易经验" },
+        { num: "30+", label: "年国际家具贸易经验" },
         { num: "600+", label: "全球活跃贸易买家合作伙伴" },
         { num: "100+", label: "产品远销国家与地区" },
         { num: "SGS · BV · REACH · FSC", label: "认证工厂与环保合规标准" }
       ],
       catEyebrow: "四大核心产品线",
       catHeading: "专为国际批发与酒店项目打造的家具方案",
-      catSubPublic: "涵盖客厅、餐厅、卧室与户外四大类别逾 200 款出口型号。公开网站仅呈现精选空间氛围；完整规格与报价仅供审核通过的贸易会员浏览。",
+      catSubPublic: "涵盖客厅、餐厅、卧室与户外四大类别逾 200 款贸易型号。公开网站仅呈现精选空间氛围；完整规格与报价仅供审核通过的贸易会员浏览。",
       catSubTrade: "已开启 Tier 2 贸易会员完整目录。可按分类与 FOB 装船港筛选并创建拼柜询价单。",
       unlockEyebrow: "贸易会员专属权益",
       unlockTitle: "通过审核的贸易会员可解锁完整采购平台",
       unlockSub: "为保护零售与酒店合作伙伴免受同行抄袭与价格外泄，所有产品编号、材积与报价均采用审核制访问。",
       unlockItems: [
-        "完整产品目录 — 四大类别逾 200 款出口 SKU",
+        "完整产品目录 — 四大类别逾 200 款贸易 SKU",
         "透明装柜经济数据 — CBM 材积、40HQ/20GP 装柜数与 MOQ",
         "深圳／宁波双港口分级 FOB 报价",
         "拼柜询价构建器与实时 40HQ 货柜装载率试算",
         "全天候自助式 3D 虚拟展厅（含产品规格面板）",
-        "香港专属客户经理与样品寄送申请",
+        "U2 Living 专属对接与样品寄送申请",
         "限时签章规格书 PDF 与工厂认证文件下载"
       ],
       unlockApproval: "审核通常在 2–3 个工作日内完成。",
@@ -195,30 +195,38 @@ window.U2_DATA = {
     }
   },
 
-  // Swipable Hero Carousel Slides (5 slides aligned with Victor's request)
+  // Swipable Hero Carousel Slides (5 slides — Slides 1, 2 & 3 feature live-action scale-locked human brand films!)
   heroSlides: [
     {
       id: "brand-hero",
       img: "assets/hero-mood-poster.jpg",
       video: "assets/u2-hero-mood-reel.mp4",
-      eyebrow: { en: "U2 Living · Est. 1996 · Hong Kong Export Partner", "zh-Hant": "U2 Living · 始於 1996 · 香港專業家具出口夥伴", "zh-Hans": "U2 Living · 始于 1996 · 香港专业家具出口伙伴" },
+      videoBadge: "Live Mood Film · Living (15s)",
+      dwellMs: 15500,
+      eyebrow: { en: "U2 Living · Est. 1996 · B2B Furniture Collections", "zh-Hant": "U2 Living · 始於 1996 · B2B 精品家具夥伴", "zh-Hans": "U2 Living · 始于 1996 · B2B 精品家具伙伴" },
       title: { en: "Reliable Furniture Sourcing for Serious Trade Buyers.", "zh-Hant": "專為國際專業買家打造的可靠家具採購夥伴。", "zh-Hans": "专为国际专业买家打造的可靠家具采购伙伴。" },
-      body: { en: "Curated Bono, Euroline, U2 Dining, U2 Bedroom, and U2 Outdoor collections backed by 30 years of Hong Kong export management and audited Dongguan & Haining QC.", "zh-Hant": "橫跨 Bono、Euroline、U2 Dining、U2 Bedroom 與 U2 Outdoor 系列，結合 30 年香港出口管理與東莞、海寧嚴格品管。", "zh-Hans": "横跨 Bono、Euroline、U2 Dining、U2 Bedroom 与 U2 Outdoor 系列，结合 30 年香港出口管理与东莞、海宁严格品控。" },
+      body: { en: "Curated Bono, Euroline, U2 Dining, U2 Bedroom, and U2 Outdoor collections crafted for retail chains & hospitality groups with 30+ years of manufacturing oversight and audited Dongguan & Haining QC.", "zh-Hant": "橫跨 Bono、Euroline、U2 Dining、U2 Bedroom 與 U2 Outdoor 系列，結合逾 30 年製造管理經驗與東莞、海寧嚴格品管。", "zh-Hans": "横跨 Bono、Euroline、U2 Dining、U2 Bedroom 与 U2 Outdoor 系列，结合逾 30 年制造管理经验与东莞、海宁严格品控。" },
       cta1: { label: { en: "Apply for Trade Access", "zh-Hant": "申請貿易會員", "zh-Hans": "申请贸易会员" }, route: "apply" },
       cta2: { label: { en: "Explore Collections", "zh-Hant": "瀏覽產品系列", "zh-Hans": "浏览产品系列" }, route: "collections" }
     },
     {
-      id: "u2-italia",
-      img: "assets/bed-agata.webp",
-      eyebrow: { en: "U2 Italia · Architectural Bedroom Suites", "zh-Hant": "U2 Italia · 現代義式臥室套組", "zh-Hans": "U2 Italia · 现代意式卧室套组" },
-      title: { en: "Coordinated Bedroom Programs Built for Retail & Hospitality.", "zh-Hant": "專為零售與酒店打造的整體臥室空間方案。", "zh-Hans": "专为零售与酒店打造的整体卧室空间方案。" },
-      body: { en: "Refined finishes, export-safe flat-pack engineering, and consistent multi-container repeatability for seasonal retail floors.", "zh-Hant": "俐落現代飾面、穩固出口包裝工藝與高度一致的量產品質，滿足連鎖零售長期補貨需求。", "zh-Hans": "利落现代饰面、稳固出口包装工艺与高度一致的量产品质，满足连锁零售长期补货需求。" },
-      cta1: { label: { en: "Unlock Bedroom Catalogue", "zh-Hant": "解鎖臥室目錄", "zh-Hans": "解锁卧室目录" }, route: "collections", cat: "bedroom" },
+      id: "u2-dining-film",
+      img: "assets/hero-dining-poster.jpg",
+      video: "assets/u2-hero-dining-reel.mp4",
+      videoBadge: "Live Mood Film · Dining (12s)",
+      dwellMs: 12500,
+      eyebrow: { en: "U2 Dining · Sintered Stone & Velvet Programs", "zh-Hant": "U2 Dining · 岩板餐桌與絲絨餐椅系列", "zh-Hans": "U2 Dining · 岩板餐桌与丝绒餐椅系列" },
+      title: { en: "Architectural Dining Programs Built for Retail & Hospitality.", "zh-Hant": "專為零售與酒店空間打造的現代餐桌椅方案。", "zh-Hans": "专为零售与酒店空间打造的现代餐桌椅方案。" },
+      body: { en: "12mm Carrara-vein sintered stone tops, powder-coated steel bases, and transit-safe flat-pack engineering built for repeatable multi-container retail programs.", "zh-Hant": "精選 12mm 岩板桌面、俐落金屬底座與穩固平板包裝工藝，滿足連鎖零售長期補貨需求。", "zh-Hans": "精选 12mm 岩板桌面、利落金属底座与稳固平板包装工艺，满足连锁零售长期补货需求。" },
+      cta1: { label: { en: "Unlock Dining Catalogue", "zh-Hant": "解鎖餐廳目錄", "zh-Hans": "解锁餐厅目录" }, route: "collections", cat: "dining" },
       cta2: { label: { en: "View 3D Showroom", "zh-Hant": "體驗 3D 展廳", "zh-Hans": "体验 3D 展厅" }, route: "showroom" }
     },
     {
       id: "u2-outdoor",
-      img: "assets/outdoor-curved-lounge.webp",
+      img: "assets/hero-outdoor-poster.jpg",
+      video: "assets/u2-hero-outdoor-reel.mp4",
+      videoBadge: "Live Mood Film · Outdoor (12s)",
+      dwellMs: 12500,
       eyebrow: { en: "U2 Outdoor · Coastal & Resort Programs", "zh-Hant": "U2 Outdoor · 全天候戶外度假系列", "zh-Hans": "U2 Outdoor · 全天候户外度假系列" },
       title: { en: "All-Weather Outdoor Living Engineered for Global Climates.", "zh-Hant": "經得起全球氣候考驗的全天候戶外家具系列。", "zh-Hans": "经得起全球气候考验的全天候户外家具系列。" },
       body: { en: "From Caribbean resort terraces to Australian backyard retailers — weather-resistant weaves, powder-coated frames, and container-optimized nesting.", "zh-Hant": "服務加勒比度假酒店至澳洲戶外零售商，兼具耐候編織結構與高效裝櫃疊放設計。", "zh-Hans": "服务加勒比度假酒店至澳洲户外零售商，兼具耐候编织结构与高效装柜叠放设计。" },
@@ -329,7 +337,7 @@ window.U2_DATA = {
       img: "assets/outdoor-poolside.webp",
       series: { en: "U2 Outdoor Terrace", "zh-Hant": "U2 Outdoor 露台系列", "zh-Hans": "U2 Outdoor 露台系列" },
       division: { en: "Compact Patio Program", "zh-Hant": "輕巧露台家具系列", "zh-Hans": "轻巧露台家具系列" },
-      note: { en: "Refined poolside and balcony settings engineered for export durability.", "zh-Hant": "兼具出口耐用性與輕盈視覺的陽台泳池方案。", "zh-Hans": "兼具出口耐用性与轻盈视觉的阳台泳池方案。" }
+      note: { en: "Refined poolside and balcony settings engineered for commercial durability.", "zh-Hant": "兼具商用耐用性與輕盈視覺的陽台泳池方案。", "zh-Hans": "兼具商用耐用性与轻盈视觉的阳台泳池方案。" }
     }
   ],
 
@@ -354,7 +362,7 @@ window.U2_DATA = {
       category: "bedroom",
       img: "assets/bed-sabrina.webp",
       title: { en: "Modern Hotel Master Suite · Asia-Pacific", "zh-Hant": "現代精品酒店套房 · 亞太區", "zh-Hans": "现代精品酒店套房 · 亚太区" },
-      context: { en: "Coordinated suite furniture supplied with unified finishing and export packing.", "zh-Hant": "統一塗裝標準與出口防護包裝的整體酒店臥室專案。", "zh-Hans": "统一涂装标准与出口防护包装的整体酒店卧室项目。" }
+      context: { en: "Coordinated suite furniture supplied with unified finishing and transit-ready packing.", "zh-Hant": "統一塗裝標準與長途防護包裝的整體酒店臥室專案。", "zh-Hans": "统一涂装标准与长途防护包装的整体酒店卧室项目。" }
     },
     {
       id: "mood-resort",
@@ -403,7 +411,7 @@ window.U2_DATA = {
       img: "assets/dining-round-oak.webp",
       tag: { en: "Surface Engineering", "zh-Hant": "桌面表層工藝", "zh-Hans": "桌面表层工艺" },
       title: { en: "Warm Veneers & Mineral Surfaces", "zh-Hant": "溫潤木紋與礦物飾面", "zh-Hans": "温润木纹与矿物饰面" },
-      caption: { en: "Export-stabilized table tops engineered against humidity shifts in sea transit.", "zh-Hant": "專為遠洋海運溫濕度變化強化的穩固桌面結構。", "zh-Hans": "专为远洋海运温湿度变化强化的稳固桌面结构。" }
+      caption: { en: "Transit-stabilized table tops engineered against humidity shifts in ocean freight.", "zh-Hant": "專為遠洋海運溫濕度變化強化的穩固桌面結構。", "zh-Hans": "专为远洋海运温湿度变化强化的稳固桌面结构。" }
     },
     {
       id: "ed-weave",
@@ -426,7 +434,7 @@ window.U2_DATA = {
       id: "ed-qc",
       category: "outdoor",
       img: "assets/outdoor-pod.webp",
-      tag: { en: "Export Packaging & QC", "zh-Hant": "出口品管與裝櫃標準", "zh-Hans": "出口品控与装柜标准" },
+      tag: { en: "Container Packaging & QC", "zh-Hant": "品管與裝櫃標準", "zh-Hans": "品控与装柜标准" },
       title: { en: "Container-Ready Precision", "zh-Hant": "精準化貨櫃包裝品管", "zh-Hans": "精准化货柜包装品控" },
       caption: { en: "Drop-tested cartons and pre-shipment inspections audited by SGS & Bureau Veritas.", "zh-Hant": "出貨前完成摔箱測試與 SGS／BV 第三方公證檢驗。", "zh-Hans": "出货前完成摔箱测试与 SGS／BV 第三方公证检验。" }
     }
@@ -810,7 +818,7 @@ window.U2_DATA = {
       img: "assets/bed-sabrina.webp",
       tagline: "30cm Euro Top pocket spring · 3cm memory foam · Vacuum-rolled box · 10-yr warranty · Ideal 40HQ filler",
       dims: "152 × 203 × 30 cm (Boxed roll)",
-      carton: "1 rolled export carton (0.21 CBM)",
+      carton: "1 rolled vacuum-pack carton (0.21 CBM)",
       hsCode: "9404.21",
       cbm: 0.21,
       load40hq: 320,
@@ -917,20 +925,30 @@ window.U2_DATA = {
     }
   ],
 
-  // WEEKLY TOP DEALS (Two-Layer Architecture: Public Teaser vs. Approved Trade Member Allocation)
-  // Layer 1 (Public): Zero SKU codes, zero USD prices, zero MOQ/CBM specs — qualitative trade slot benefits + frosted rate teaser.
-  // Layer 2 (Trade Member): Exact SKU, FOB port, weekly promo FOB vs standard Tier 2 FOB, Flex MOQ, remaining 40HQ slots & 1-click quote add.
+  // WEEKLY TOP DEALS (Luxury Escapes-Inspired Two-Layer B2B Architecture)
+  // Layer 1 (Public): Zero SKU codes, zero exact USD prices, zero MOQ/CBM specs — shows inclusions stack, live countdown, % savings range & a blurred "Hidden Member-Only" card!
+  // Layer 2 (Trade Member): Unlocks exact SKU, FOB port, weekly promo FOB vs standard Tier 2 FOB, Flex MOQ, remaining 40HQ slots & 1-click quote add.
   weeklyDeals: [
     {
       id: "wk-motion",
+      category: "living",
+      hiddenPublic: false,
       productId: "bono-306",
       img: "assets/recliner-mustard.webp",
-      publicRibbon: "Factory Consolidation Slot",
-      publicTitleA: "Bono Motion Seating · Weekly Allocation",
-      publicTitleB: "Living Area · Motion Container Slot",
-      publicTitleC: "Upholstered Motion · Trade Allocation",
-      publicBenefit: "Preferential 40HQ tier rate + reduced mixed-container entry on pre-booked performance chenille dye lots.",
-      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs · Save ••%",
+      locationTag: "Dongguan Line · Motion Seating",
+      publicRibbon: "Weekly Bestseller",
+      publicTitleA: "Bono Motion Seating — Weekly Container Allocation",
+      publicTitleB: "Living Space — Motion Container Allocation",
+      publicTitleC: "Upholstered Motion — Trade Allocation",
+      publicHeadline: "Pre-booked performance chenille run with sharper 40HQ tier rates & reduced mixed-container entry",
+      publicInclusions: [
+        "Pre-booked dye-lot chenille finishes (zero fabric surcharge)",
+        "Reduced mixed-container entry MOQ for approved buyers",
+        "Priority pre-shipment AQL & loading photo pack"
+      ],
+      moreInclusionsCount: 2,
+      publicSaveHeadline: "Trade Members save up to 11% on this weekly allocation",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs",
       tradeHook: "Pre-booked Dongguan fabric run — lower mixed-container entry & 11% sharper FOB this week only.",
       promoPrice: 159,
       standardPrice: 178,
@@ -939,18 +957,29 @@ window.U2_DATA = {
       promoMoq: 12,
       slotsLeft: 2,
       slotsTotal: 4,
+      endsInSeconds: 168420,
       validUntil: "Fri · 18:00 HKT"
     },
     {
       id: "wk-dining",
+      category: "dining",
+      hiddenPublic: false,
       productId: "solis-180",
       img: "assets/dining-terracotta.webp",
-      publicRibbon: "Pre-Booked Stone Batch",
-      publicTitleA: "U2 Dining · Sintered Stone Run",
-      publicTitleB: "Dining Space · Stone Container Slot",
-      publicTitleC: "Mineral Surface · Trade Allocation",
-      publicBenefit: "Pre-cut Carrara-vein sintered stone batch with prioritized Dongguan packing and sharper FOB container economics.",
-      publicMaskedRate: "FOB USD ••• · Flex MOQ •• sets · Save ••%",
+      locationTag: "Dongguan Line · Contemporary Dining",
+      publicRibbon: "Limited Stone Batch",
+      publicTitleA: "U2 Dining — Sintered Stone Weekly Run",
+      publicTitleB: "Dining Space — Architectural Stone Allocation",
+      publicTitleC: "Mineral Surface — Trade Allocation",
+      publicHeadline: "Batch-cut Carrara sintered stone tops with faster production turnaround & sharper container economics",
+      publicInclusions: [
+        "Batch-cut 12mm Carrara-vein sintered stone allocation",
+        "Prioritized 35-day production window (beats standard queue)",
+        "Drop-tested flat-pack cartons ready for multi-SKU consolidation"
+      ],
+      moreInclusionsCount: 3,
+      publicSaveHeadline: "Trade Members save up to 10% on this weekly allocation",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• sets",
       tradeHook: "Batch-cut 12mm sintered stone allocation — priority 35-day dispatch & 10% below standard Tier 2 FOB.",
       promoPrice: 312,
       standardPrice: 348,
@@ -959,18 +988,29 @@ window.U2_DATA = {
       promoMoq: 10,
       slotsLeft: 1,
       slotsTotal: 3,
-      validUntil: "Fri · 18:00 HKT"
+      endsInSeconds: 94180,
+      validUntil: "Thu · 18:00 HKT"
     },
     {
       id: "wk-outdoor",
+      category: "outdoor",
+      hiddenPublic: false,
       productId: "pod-09",
       img: "assets/outdoor-pod.webp",
-      publicRibbon: "High-Yield Filler Slot",
-      publicTitleA: "U2 Outdoor · Resort Seating Run",
-      publicTitleB: "Outdoor Lounge · Seasonal Slot",
-      publicTitleC: "All-Weather Weave · Trade Allocation",
-      publicBenefit: "Nested KD export packaging engineered for high-margin seasonal resort orders and container-yield top-ups.",
-      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs · Save ••%",
+      locationTag: "Haining Line · U2 Outdoor",
+      publicRibbon: "High-Yield Filler",
+      publicTitleA: "U2 Outdoor — Coastal Resort Seating Run",
+      publicTitleB: "Outdoor Terrace — Seasonal Resort Allocation",
+      publicTitleC: "All-Weather Weave — Trade Allocation",
+      publicHeadline: "Nested KD seasonal resort batch designed for high retail margin & container-yield top-ups",
+      publicInclusions: [
+        "Nested knock-down cartons maximizing 40HQ load yield",
+        "Half-standard trial entry available this week only",
+        "UV-stabilized weave with SGS / BV compliance pack included"
+      ],
+      moreInclusionsCount: 2,
+      publicSaveHeadline: "Trade Members save up to 11% on this weekly allocation",
+      publicMaskedRate: "FOB USD ••• · Flex MOQ •• pcs",
       tradeHook: "Haining pre-season KD batch — half the usual MOQ & 11% weekly trade reduction (FOB Ningbo).",
       promoPrice: 79,
       standardPrice: 89,
@@ -979,7 +1019,39 @@ window.U2_DATA = {
       promoMoq: 20,
       slotsLeft: 3,
       slotsTotal: 5,
+      endsInSeconds: 214900,
       validUntil: "Fri · 18:00 HKT"
+    },
+    {
+      id: "wk-hidden",
+      category: "hidden",
+      hiddenPublic: true,
+      productId: "bono-302",
+      img: "assets/sofa-terracotta-sleeper.webp",
+      locationTag: "Dongguan Line · Hidden Member-Only Offer",
+      publicRibbon: "Members-Only Hidden Offer",
+      publicTitleA: "Hidden Offer — Multi-Function Sleeper Sectional",
+      publicTitleB: "Hidden Offer — Private Living Room Program",
+      publicTitleC: "Hidden Offer — Protected Flagship Silhouette",
+      publicHeadline: "Design-protected flagship sectional with unadvertised container rate & floor-model exclusivity option",
+      publicInclusions: [
+        "Eligible for Protected Market / Floor-Model Exclusivity*",
+        "Unadvertised factory-direct container allocation rate",
+        "Complimentary retail-ready photography & fabric swatch kit"
+      ],
+      moreInclusionsCount: 4,
+      publicSaveHeadline: "Members save up to 14% on this hidden offer — design revealed upon approval",
+      publicMaskedRate: "HIDDEN DESIGN · FOB USD ••• · Save 14%",
+      tradeHook: "Unadvertised Tier 2 flagship rate — design stays hidden from non-members & competitors.",
+      promoPrice: 469,
+      standardPrice: 545,
+      savingsPct: 14,
+      savingsPer40hq: 2432,
+      promoMoq: 6,
+      slotsLeft: 1,
+      slotsTotal: 2,
+      endsInSeconds: 51240,
+      validUntil: "Ends in 14h"
     }
   ],
 
