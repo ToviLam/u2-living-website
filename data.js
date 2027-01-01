@@ -203,7 +203,7 @@ window.U2_DATA = {
       video: "assets/u2-hero-mood-reel.mp4",
       videoBadge: "Live Mood Film · Living (15s)",
       dwellMs: 15500,
-      eyebrow: { en: "U2 Living · Est. 1996 · B2B Furniture Collections", "zh-Hant": "U2 Living · 始於 1996 · B2B 精品家具夥伴", "zh-Hans": "U2 Living · 始于 1996 · B2B 精品家具伙伴" },
+      eyebrow: { en: "U2 Living · Est. 1996", "zh-Hant": "U2 Living · 始於 1996", "zh-Hans": "U2 Living · 始于 1996" },
       title: { en: "Reliable Furniture Sourcing for Serious Trade Buyers.", "zh-Hant": "專為國際專業買家打造的可靠家具採購夥伴。", "zh-Hans": "专为国际专业买家打造的可靠家具采购伙伴。" },
       body: { en: "Curated Bono, Euroline, U2 Dining, U2 Bedroom, and U2 Outdoor collections crafted for retail chains & hospitality groups with 30+ years of manufacturing oversight and audited Dongguan & Haining QC.", "zh-Hant": "橫跨 Bono、Euroline、U2 Dining、U2 Bedroom 與 U2 Outdoor 系列，結合逾 30 年製造管理經驗與東莞、海寧嚴格品管。", "zh-Hans": "横跨 Bono、Euroline、U2 Dining、U2 Bedroom 与 U2 Outdoor 系列，结合逾 30 年制造管理经验与东莞、海宁严格品控。" },
       cta1: { label: { en: "Apply for Trade Access", "zh-Hant": "申請貿易會員", "zh-Hans": "申请贸易会员" }, route: "apply" },
