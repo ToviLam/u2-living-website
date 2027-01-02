@@ -161,6 +161,14 @@
     return price;
   }
 
+  // Strict Postgres enum helper: fob_port ("shenzhen" | "ningbo")
+  function formatPort(code) {
+    return code === "ningbo" ? "FOB Ningbo" : "FOB Shenzhen";
+  }
+  function portBadgeCls(code) {
+    return code === "ningbo" ? "badge-nb" : "badge-sz";
+  }
+
   function getQuoteStats() {
     let totalCbm = 0;
     let totalUsd = 0;
@@ -175,7 +183,7 @@
       totalCbm += p.cbm * item.qty;
       totalUsd += unitPrice * item.qty;
       totalUnits += item.qty;
-      ports.add(p.port);
+      ports.add(p.fob_port);
       if (item.qty < effMoq) {
         moqIssues.push({ sku: p.sku, qty: item.qty, moq: effMoq });
       }
@@ -541,7 +549,7 @@
                       <div class="deal-loc-row">
                         <div>
                           <span class="sku-code">${esc(p.sku)}</span>
-                          <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}" style="margin-left:5px;">${esc(p.port)}</span>
+                          <span class="badge ${portBadgeCls(p.fob_port)}" style="margin-left:5px;">${esc(formatPort(p.fob_port))}</span>
                         </div>
                         <span class="deal-countdown-pill">🔥 Ends in <span data-countdown-base="${d.endsInSeconds}">${timeLeftStr}</span></span>
                       </div>
@@ -871,7 +879,7 @@
   // Trade Product Card (ONLY rendered when state.mode === "trade")
   function renderTradeProductCard(p) {
     const isSaved = state.savedIds.includes(p.id);
-    const portCls = p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb";
+    const portCls = portBadgeCls(p.fob_port);
     return `
       <article class="card card-interactive product-card">
         <div class="img-frame">
@@ -880,7 +888,7 @@
         <div class="card-body">
           <div class="product-card-top">
             <span class="sku-code">${esc(p.sku)}</span>
-            <span class="badge ${portCls}">${esc(p.port)}</span>
+            <span class="badge ${portCls}">${esc(formatPort(p.fob_port))}</span>
           </div>
           <h3 style="margin-bottom:6px;">${esc(p.name)}</h3>
           <p class="xs muted">${esc(p.tagline)}</p>
@@ -937,19 +945,20 @@
     }
 
     // Trade Catalogue with Filter Sidebar (Victor's official 4-category + sub-category tree!)
+    const cntByCat = c => DATA.products.filter(p => p.category === c).length;
     const cats = [
-      { id: "all", label: "All Categories (15)" },
-      { id: "living", label: "Sofa · Recliners / Sofabed / 321 (7)" },
-      { id: "bedroom", label: "Bed · Upholstered Beds & Mattress (2)" },
-      { id: "dining", label: "Dining · Tables & Chairs (3)" },
-      { id: "outdoor", label: "U2 Outdoor · Lounge / Balcony / Pods (3)" }
+      { id: "all", label: `All Categories (${DATA.products.length})` },
+      { id: "living", label: `Sofa · Recliners / Sofabed / 321 (${cntByCat("living")})` },
+      { id: "bedroom", label: `Bed · Upholstered Beds & Mattress (${cntByCat("bedroom")})` },
+      { id: "dining", label: `Dining · Tables & Chairs (${cntByCat("dining")})` },
+      { id: "outdoor", label: `U2 Outdoor · Lounge / Balcony / Pods (${cntByCat("outdoor")})` }
     ];
-    const ports = ["all", "FOB Shenzhen", "FOB Ningbo"];
+    const ports = ["all", "shenzhen", "ningbo"];
 
     return `
       <section class="section-tight">
         <div class="container">
-          <div class="section-head" style="margin-bottom:24px;">
+          <div class="section-head" style="margin-bottom:16px;">
             <div>
               <div class="eyebrow">Tier 2 Approved Catalogue · Phase 2</div>
               <h1 style="font-size:clamp(1.8rem,3vw,2.4rem);">Trade Product Catalogue</h1>
@@ -959,6 +968,11 @@
               <span class="badge badge-sz">FOB Shenzhen (Dongguan)</span>
               <span class="badge badge-nb">FOB Ningbo (Haining)</span>
             </div>
+          </div>
+
+          <div class="alert-box alert-info" style="margin-bottom:20px;padding:10px 14px;font-size:0.8rem;">
+            <span>📋</span>
+            <div><strong>Illustrative Hero Set (${DATA.products.length} SKUs Shown):</strong> Sample FOB, CBM, MOQ &amp; tier pricing are loaded here for live Quote Drawer demonstration. The production Trade Catalogue supports all <strong>200+ U2 Living SKUs</strong> once U2 Living signs off the Wave 4 Product Master.</div>
           </div>
 
           <div class="catalogue-layout">
@@ -976,7 +990,7 @@
               <div class="filter-group">
                 <span class="filter-label">FOB Loading Port</span>
                 <div class="filter-chips">
-                  ${ports.map(pt => `<button type="button" class="filter-chip ${state.filterPort === pt ? "active" : ""}" data-filter-port="${esc(pt)}"><span>${pt === "all" ? "All Ports (Shenzhen & Ningbo)" : esc(pt)}</span></button>`).join("")}
+                  ${ports.map(pt => `<button type="button" class="filter-chip ${state.filterPort === pt ? "active" : ""}" data-filter-port="${esc(pt)}"><span>${pt === "all" ? "All Ports (Shenzhen & Ningbo)" : esc(formatPort(pt))}</span></button>`).join("")}
                 </div>
                 <p class="xs muted" style="margin-top:10px;">Tip: Dongguan (Shenzhen) and Haining (Ningbo) are ~1,300 km apart. Filter by one port for clean single-container consolidation.</p>
               </div>
@@ -997,7 +1011,7 @@
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = DATA.products.filter(p => {
       if (state.filterCat !== "all" && p.category !== state.filterCat) return false;
-      if (state.filterPort !== "all" && p.port !== state.filterPort) return false;
+      if (state.filterPort !== "all" && p.fob_port !== state.filterPort) return false;
       if (q && !(p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q))) return false;
       return true;
     });
@@ -1016,7 +1030,7 @@
   // PRODUCT DETAIL PAGE (Trade Only)
   function renderProductDetail() {
     const p = getProduct(state.selectedProductId);
-    const portCls = p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb";
+    const portCls = portBadgeCls(p.fob_port);
     const initQty = p.moq;
 
     return `
@@ -1041,7 +1055,7 @@
               <div class="card-body" style="padding:26px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                   <span class="sku-code">${esc(p.sku)} · HS ${esc(p.hsCode)}</span>
-                  <span class="badge ${portCls}">${esc(p.port)} (${esc(p.hub)})</span>
+                  <span class="badge ${portCls}">${esc(formatPort(p.fob_port))} (${esc(p.hub)})</span>
                 </div>
                 <h1 style="font-size:1.85rem;margin-bottom:8px;">${esc(p.name)}</h1>
                 <p class="small muted">${esc(p.tagline)}</p>
@@ -1061,7 +1075,7 @@
                   <tr><th>Volume / Unit</th><td>${p.cbm} CBM</td></tr>
                   <tr><th>Container Loading</th><td>40HQ: ${p.load40hq} · 20GP: ${p.load20gp}</td></tr>
                   <tr><th>Minimum Order (MOQ)</th><td>${p.moq} units</td></tr>
-                  <tr><th>FOB Loading Port</th><td>${esc(p.port)} (${esc(p.hub)} factory hub)</td></tr>
+                  <tr><th>FOB Loading Port</th><td>${esc(formatPort(p.fob_port))} (${esc(p.hub)} factory hub)</td></tr>
                   <tr><th>Standard Lead Time</th><td>${esc(p.leadTime)}</td></tr>
                   <tr><th>Compliance Certs</th><td>${esc(p.certs.join(" · "))}</td></tr>
                 </table>
@@ -1221,7 +1235,7 @@
           tradeOn ? `
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
               <span class="sku-code">${esc(prod.sku)}</span>
-              <span class="badge ${prod.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}">${esc(prod.port)}</span>
+              <span class="badge ${portBadgeCls(prod.fob_port)}">${esc(formatPort(prod.fob_port))}</span>
             </div>
             <div class="img-frame" style="border-radius:10px;aspect-ratio:16/9;margin-bottom:10px;">
               <img src="${esc(activeSwatch.img || prod.img)}" alt="${esc(prod.name)}" class="${activeSwatch.img ? "" : (prod.cropClass || "")}">
@@ -1320,9 +1334,9 @@
     return `
       <section class="section-tight">
         <div class="container">
-          <div class="section-head" style="margin-bottom:18px;">
+          <div class="section-head" style="margin-bottom:14px;">
             <div class="section-head-copy">
-              <div class="eyebrow">True 360° AI-Generated Virtual Showroom · Zillow-Style Walkthrough</div>
+              <div class="eyebrow">Phase 3 Prototype Preview · True 360° AI Virtual Showroom</div>
               <h1 style="font-size:clamp(1.75rem,3vw,2.35rem);">${esc(t("showroomTitle"))}</h1>
               <p class="muted" style="margin-top:6px;">Drag 360° to look around every room, scroll to zoom in, and click glowing floor circles to walk smoothly between rooms — powered by AI-generated 360° panoramas anchored to U2 Living's real products ($0/mo Matterport fee).</p>
             </div>
@@ -1331,6 +1345,11 @@
                 ? `<button type="button" class="btn btn-outline btn-sm" data-sr-mode="public-a">Switch to Public View</button>`
                 : `<button type="button" class="btn btn-primary btn-sm" data-sr-mode="trade">Preview Trade Side Menu →</button>`}
             </div>
+          </div>
+
+          <div class="alert-box alert-info" style="margin-bottom:14px;padding:9px 14px;font-size:0.79rem;">
+            <span>🗓️</span>
+            <div><strong>Phase 3 Roadmap Alignment:</strong> Working WebGL 360° proof-of-concept with <strong>4 AI-staged sample rooms</strong> (textures inlined for offline demo; lazy-loaded per room in production). Full room suite &amp; Sanity CMS hotspot management ship in <strong>Phase 3</strong>.</div>
           </div>
 
           <div class="showroom-topbar">
@@ -1699,7 +1718,7 @@
                       <strong>${qs.fillPct}%</strong>
                     </div>
                     <div class="cbm-bar-track"><div class="cbm-bar-fill ${qs.overCapacity ? "over" : ""}" style="width:${qs.fillPct}%"></div></div>
-                    <div class="xs muted">Ports in draft: ${qs.ports.map(esc).join(" + ") || "None"} · Est. FOB Total: <strong>$${qs.totalUsd.toLocaleString()}</strong></div>
+                    <div class="xs muted">Ports in draft: ${qs.ports.map(pt => esc(formatPort(pt))).join(" + ") || "None"} · Est. FOB Total: <strong>$${qs.totalUsd.toLocaleString()}</strong></div>
                   </div>
 
                   ${qs.isMultiPort ? `
@@ -1732,11 +1751,14 @@
                         <div class="card-body" style="padding:12px;">
                           <div class="sku-code">${esc(p.sku)}</div>
                           <div style="font-weight:600;font-size:0.86rem;margin:3px 0;">${esc(p.name)}</div>
-                          <div class="xs muted">$${p.tier2Price} · ${esc(p.port)}</div>
+                          <div class="xs muted">$${p.tier2Price} · ${esc(formatPort(p.fob_port))}</div>
                           <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" data-route="product" data-product="${p.id}">Open Specs</button>
                         </div>
                       </div>
                     `).join("")}
+                    <div class="xs muted" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                      <strong>Production Architecture Note:</strong> This interactive queue is a visual prototype. In production, U2 Living's TOTP-protected Admin Console (<code>/admin</code>) and Sanity Studio CMS (<code>/studio</code>) run separately behind mandatory two-factor authentication.
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1795,8 +1817,8 @@
   function getFillerSuggestions(qs) {
     const remaining = CBM_40HQ - qs.totalCbm;
     if (remaining < 1.5) return [];
-    const targetPort = qs.ports.includes("FOB Shenzhen") ? "FOB Shenzhen" : (qs.ports[0] || "FOB Shenzhen");
-    const candidates = DATA.products.filter(p => p.isFiller && p.port === targetPort);
+    const targetPort = qs.ports.includes("shenzhen") ? "shenzhen" : (qs.ports[0] || "shenzhen");
+    const candidates = DATA.products.filter(p => p.isFiller && p.fob_port === targetPort);
     const out = [];
     for (const p of candidates) {
       const maxFit = Math.floor((remaining * 0.92) / p.cbm);
@@ -1817,7 +1839,7 @@
     const suggestions = getFillerSuggestions(qs);
     if (!suggestions.length) return "";
     const remaining = (CBM_40HQ - qs.totalCbm).toFixed(1);
-    const portLabel = suggestions[0].p.port;
+    const portLabel = formatPort(suggestions[0].p.fob_port);
     return `
       <div class="filler-panel">
         <div class="filler-panel-head">
@@ -1884,7 +1906,7 @@
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
                 <div>
                   <span class="sku-code">${esc(p.sku)}</span>
-                  <span class="badge ${p.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}" style="margin-left:4px;font-size:0.65rem;padding:2px 6px;">${esc(p.port)}</span>
+                  <span class="badge ${portBadgeCls(p.fob_port)}" style="margin-left:4px;font-size:0.65rem;padding:2px 6px;">${esc(formatPort(p.fob_port))}</span>
                   ${item.weeklyDeal ? `<span class="badge badge-terracotta" style="margin-left:4px;font-size:0.63rem;padding:2px 6px;">Weekly Deal</span>` : ""}
                   <div style="font-weight:600;font-size:0.86rem;margin-top:2px;">${esc(p.name)}</div>
                   <div class="xs muted">${esc(item.swatch)} · ${(p.cbm * item.qty).toFixed(2)} CBM</div>
@@ -2399,6 +2421,9 @@
                         </div>
                       </div>
                     `).join("")}
+                    <div class="xs muted" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                      <strong>Production Architecture Note:</strong> This interactive queue is a visual prototype. In production, U2 Living's TOTP-protected Admin Console (<code>/admin</code>) and Sanity Studio CMS (<code>/studio</code>) run separately behind mandatory two-factor authentication.
+                    </div>
                   </div>
                 </div>
               </div>
