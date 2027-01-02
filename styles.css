@@ -473,15 +473,66 @@ p:last-child { margin-bottom: 0; }
 .showroom-tab.active { background: var(--ink-espresso); color: #FFF; border-color: var(--ink-espresso); }
 .showroom-stage {
   position: relative; border-radius: var(--radius-lg); overflow: hidden;
-  aspect-ratio: 16 / 10; background: var(--bg-dark); box-shadow: var(--shadow-md);
+  aspect-ratio: 16 / 10; background: #1C1916; box-shadow: var(--shadow-md);
+  cursor: grab; user-select: none; touch-action: none;
 }
-.showroom-stage-canvas {
-  position: relative; width: 100%; height: 100%;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: roomFadeIn 0.38s ease;
+.showroom-stage.is-dragging { cursor: grabbing; }
+.showroom-stage.is-walking .pano-canvas { filter: brightness(1.12) blur(2px); transition: filter 0.35s ease; }
+.pano-canvas { width: 100%; height: 100%; display: block; }
+.pano-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.pano-overlay > button { pointer-events: auto; }
+.showroom-hud-bottom {
+  position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  pointer-events: none;
 }
-@keyframes roomFadeIn { from { opacity: 0.55; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
-.showroom-stage-canvas img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pano-controls {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(23, 21, 19, 0.78); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 4px 8px;
+}
+.pano-ctrl-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.12); color: #FFF; font-size: 0.88rem; font-weight: 700;
+  cursor: pointer; display: grid; place-items: center; transition: background 0.15s;
+}
+.pano-ctrl-btn:hover { background: var(--terracotta); }
+.pano-compass {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+  display: grid; place-items: center; position: relative;
+}
+.pano-compass-needle {
+  width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 11px solid #E29B87;
+  transform-origin: center 7px;
+}
+.zillow-floor-ring {
+  position: absolute; transform: translate(-50%, -50%); z-index: 5;
+  background: transparent; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 0; transition: transform 0.18s;
+}
+.zillow-floor-ring:hover { transform: translate(-50%, -50%) scale(1.1); }
+.zillow-ring-oval {
+  width: 54px; height: 24px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: floorPulse 2.2s infinite;
+}
+@keyframes floorPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,0.18), 0 6px 18px rgba(0,0,0,0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.4); }
+}
+.zillow-ring-label {
+  background: rgba(23, 21, 19, 0.84); color: #FFF; backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
+  padding: 3px 10px; font-size: 0.71rem; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.32);
+}
+.zillow-floor-ring:hover .zillow-ring-label { background: var(--terracotta); border-color: #FFF; }
 .showroom-hud-top {
   position: absolute; top: 14px; left: 14px; right: 14px; z-index: 6;
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;

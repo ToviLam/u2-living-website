@@ -30,7 +30,7 @@
     filterPort: "all",
     searchQuery: "",
 
-    // Virtual Model Residence Showroom (room-to-room walkthrough + persistent side menu!)
+    // Virtual Model Residence Showroom (TRUE 360° WebGL Sphere + Zillow Floor Rings + Persistent Side Menu!)
     showroomRoomIdx: 0,
     showroomHotspotIdx: 0,
     showroomDockTab: "inspect",   // "inspect" | "container"
@@ -38,6 +38,7 @@
     showroomSwatchIdx: 0,
     showroomSizeIdx: 0,
     showroomQty: null,
+    panoViewer: null,
 
     // FAQ
     openFaqIdx: 0,
@@ -1080,8 +1081,28 @@
     `;
   }
 
-  // VIRTUAL MODEL RESIDENCE SHOWROOM (Room-to-Room AI Spaces + Persistent Trade Side Menu + Live Container-Filler!)
-  function renderShowroom() {
+  function destroyPanoViewer() {
+    if (state.panoViewer) {
+      try { state.panoViewer.destroy(); } catch (_) {}
+      state.panoViewer = null;
+    }
+  }
+
+  function mountPanoViewer() {
+    destroyPanoViewer();
+    const stage = document.getElementById("panoStage");
+    if (!stage || !window.U2Pano360) return;
+    const room = DATA.showroomRooms[state.showroomRoomIdx] || DATA.showroomRooms[0];
+    state.panoViewer = window.U2Pano360.createViewer(stage, {
+      panoKey: room.panoKey,
+      panoSrc: room.img,
+      initYawDeg: room.initYaw || 0,
+      initPitchDeg: room.initPitch || -12,
+      initFov: room.initFov || 76
+    });
+  }
+
+  function renderShowroomDockInner() {
     const room = DATA.showroomRooms[state.showroomRoomIdx] || DATA.showroomRooms[0];
     const hs = room.hotspots[state.showroomHotspotIdx] || room.hotspots[0];
     const prod = getProduct(hs.productId);
@@ -1095,18 +1116,181 @@
     const unitFob = Math.max(45, prod.tier2Price + (activeSize.priceDelta || 0));
     const addQty = state.showroomQty != null ? state.showroomQty : prod.moq;
     const addCbm = (activeSize.cbm * addQty).toFixed(2);
-    const zoomStyle = state.showroomZoom
-      ? `transform-origin:${hs.x}% ${hs.y}%;transform:scale(1.68);`
-      : `transform-origin:50% 50%;transform:scale(1);`;
+
+    return `
+      <div class="dock-tabs" role="tablist">
+        <button type="button" class="dock-tab ${state.showroomDockTab === "inspect" ? "active" : ""}" data-dock-tab="inspect">
+          Piece Details (${state.showroomHotspotIdx + 1}/${room.hotspots.length})
+        </button>
+        <button type="button" class="dock-tab ${state.showroomDockTab === "container" ? "active" : ""}" data-dock-tab="container">
+          ${tradeOn ? `40HQ Container (${state.quote.length})` : "🔒 40HQ Container"}
+        </button>
+      </div>
+
+      <div class="dock-body">
+        ${state.showroomDockTab === "container" ? (
+          tradeOn ? `
+            <div class="cbm-box" style="margin-top:0;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+                <span><strong>Live 40HQ Fill</strong> (68 CBM)</span>
+                <strong>${qs.totalCbm.toFixed(1)} CBM (${qs.fillPct}%)</strong>
+              </div>
+              <div class="cbm-bar-track"><div class="cbm-bar-fill ${qs.overCapacity ? "over" : ""}" style="width:${qs.fillPct}%"></div></div>
+              <div class="xs muted">${qs.overCapacity ? "Exceeds 1× 40HQ — split into 2 containers." : `${(CBM_40HQ - qs.totalCbm).toFixed(1)} CBM free · Keep dragging 360° & walking rooms!`}</div>
+            </div>
+
+            ${qs.isMultiPort ? `
+              <div class="alert-box alert-warn" style="margin-bottom:10px;padding:9px 11px;font-size:0.75rem;">
+                <span>⚠</span>
+                <div><strong>Mixed Ports:</strong> FOB Shenzhen + FOB Ningbo items in one quote (~1,300 km apart).</div>
+              </div>
+            ` : ""}
+
+            ${renderContainerFillerPanel(qs)}
+
+            <div style="max-height:210px;overflow-y:auto;margin-top:10px;">
+              ${state.quote.map((item, idx) => {
+                const qp = getProduct(item.productId);
+                const up = item.promoPrice != null ? item.promoPrice : getUnitPrice(qp, item.qty);
+                return `
+                  <div class="dock-quote-mini">
+                    <div>
+                      <strong>${esc(qp.sku)}</strong> <span class="xs muted">× ${item.qty}</span>
+                      <div class="xs muted">${esc(item.swatch)} · ${(qp.cbm * item.qty).toFixed(1)} CBM</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <strong>$${(up * item.qty).toLocaleString()}</strong>
+                      <button type="button" class="icon-close" style="width:22px;height:22px;font-size:0.72rem;" data-sr-q-del="${idx}" aria-label="Remove">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join("") || `<p class="xs muted">No pieces added yet — click any hotspot in the 360° room.</p>`}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+              <span class="xs muted">Est. FOB Total</span>
+              <strong style="font-family:var(--font-serif);font-size:1.18rem;">$${qs.totalUsd.toLocaleString()} USD</strong>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="srSubmitRfqBtn">Send RFQ to U2 Living</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="openQuote">Full Drawer</button>
+            </div>
+          ` : `
+            <div class="alert-box alert-info" style="margin-bottom:14px;">
+              <span>🔒</span>
+              <div><strong>Trade Member Container Builder:</strong> Sign in to add pieces directly while walking 360° room-to-room and auto-fill unused 40HQ CBM space.</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" data-sr-mode="trade">Preview Trade Side Menu →</button>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-route="apply">${esc(t("btnApply"))} →</button>
+          `
+        ) : (
+          tradeOn ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+              <span class="sku-code">${esc(prod.sku)}</span>
+              <span class="badge ${prod.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}">${esc(prod.port)}</span>
+            </div>
+            <div class="img-frame" style="border-radius:10px;aspect-ratio:16/9;margin-bottom:10px;">
+              <img src="${esc(activeSwatch.img || prod.img)}" alt="${esc(prod.name)}" class="${activeSwatch.img ? "" : (prod.cropClass || "")}">
+            </div>
+            <h3 style="font-size:1.08rem;margin-bottom:4px;">${esc(prod.name)}</h3>
+            <p class="xs muted">${esc(hs.materialNote || prod.tagline)}</p>
+
+            <div style="margin-top:11px;">
+              <div class="xs" style="font-weight:700;">Material &amp; Color: <span style="color:var(--terracotta-dark);">${esc(activeSwatch.name)}</span></div>
+              <div class="swatch-row">
+                ${swatches.map((sw, idx) => `
+                  <button type="button" class="swatch-pill ${idx === state.showroomSwatchIdx ? "active" : ""}" data-sr-swatch="${idx}">
+                    <span class="swatch-dot" style="background:${esc(sw.hex)};"></span>
+                    <span>${esc(sw.name)}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="margin-top:11px;">
+              <div class="xs" style="font-weight:700;">Size / Configuration: <span class="muted">${esc(activeSize.dims)}</span></div>
+              <div class="size-row">
+                ${sizes.map((sz, idx) => `
+                  <button type="button" class="size-pill ${idx === state.showroomSizeIdx ? "active" : ""}" data-sr-size="${idx}">${esc(sz.label)}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="deal-price-box" style="margin-top:12px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <div>
+                  <span class="xs muted">Tier 2 FOB · </span>
+                  <strong style="font-family:var(--font-serif);font-size:1.3rem;color:var(--terracotta-dark);">$${unitFob}</strong>
+                  <span class="xs muted">/unit</span>
+                </div>
+                <span class="xs"><strong>${activeSize.cbm} CBM</strong> · ${activeSize.load40hq}/40HQ</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #EAE0D2;">
+                <div class="qty-ctrl">
+                  <button type="button" class="qty-btn" data-sr-qty-delta="-5" aria-label="Decrease">−</button>
+                  <input type="text" class="qty-num" value="${addQty}" readonly aria-label="Qty">
+                  <button type="button" class="qty-btn" data-sr-qty-delta="5" aria-label="Increase">+</button>
+                </div>
+                <div class="xs" style="text-align:right;">
+                  <strong>${addCbm} CBM</strong> · $${(unitFob * addQty).toLocaleString()}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="srAddContainerBtn">
+                + Add ${addQty} pcs to 40HQ Container (Stay in 360°)
+              </button>
+              <div style="display:flex;gap:7px;">
+                <button type="button" class="btn btn-sage btn-sm" style="flex:1;" id="srContactSalesBtn">Contact U2 Living</button>
+                <button type="button" class="btn btn-outline btn-sm" data-route="product" data-product="${prod.id}">Full Specs</button>
+              </div>
+            </div>
+          ` : `
+            <span class="badge badge-terracotta" style="margin-bottom:8px;">360° Hotspot #${state.showroomHotspotIdx + 1} · ${esc(loc(room.name))}</span>
+            <h3 style="margin-bottom:6px;">${esc(hs.publicSeries)}</h3>
+            <p class="small muted">Drag anywhere in the room to look 360° and click glowing floor rings to walk room-to-room. Exact SKU codes, material swatches, dimensions, and FOB pricing stay protected for approved trade members.</p>
+            <div class="alert-box alert-info" style="margin-top:12px;">
+              <span>🔒</span>
+              <div>Approved trade members unlock <strong>real close-up photos, material &amp; color switchers, multi-size CBM specs, Contact U2 Living, and live 40HQ container building</strong> right in this side panel.</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+              <button type="button" class="btn btn-primary btn-sm" data-sr-mode="trade">Preview Trade Side Menu Live →</button>
+              <button type="button" class="btn btn-dark btn-sm" data-route="apply">${esc(t("btnApply"))} (2 Min) →</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="openOtp">${esc(t("btnSignIn"))}</button>
+            </div>
+          `
+        )}
+      </div>
+    `;
+  }
+
+  function refreshShowroomDockOnly() {
+    const dock = document.getElementById("showroomDock");
+    if (dock) dock.innerHTML = renderShowroomDockInner();
+    const qs = getQuoteStats();
+    const cbmHud = document.getElementById("srCbmHud");
+    if (cbmHud) cbmHud.textContent = `📦 40HQ: ${qs.totalCbm.toFixed(1)}/${CBM_40HQ} CBM (${qs.fillPct}%)`;
+    document.querySelectorAll("#panoOverlay .hotspot").forEach((el, i) => {
+      el.classList.toggle("active", i === state.showroomHotspotIdx);
+    });
+    renderHeader();
+  }
+
+  // TRUE 360° VIRTUAL SHOWROOM (Zillow 3D Home Style — AI-Generated 2K Equirectangular Spheres + Persistent Side Menu!)
+  function renderShowroom() {
+    const room = DATA.showroomRooms[state.showroomRoomIdx] || DATA.showroomRooms[0];
+    const tradeOn = isTrade();
+    const qs = getQuoteStats();
 
     return `
       <section class="section-tight">
         <div class="container">
           <div class="section-head" style="margin-bottom:18px;">
             <div class="section-head-copy">
-              <div class="eyebrow">${esc(t("showroomEyebrow"))}</div>
+              <div class="eyebrow">True 360° AI-Generated Virtual Showroom · Zillow-Style Walkthrough</div>
               <h1 style="font-size:clamp(1.75rem,3vw,2.35rem);">${esc(t("showroomTitle"))}</h1>
-              <p class="muted" style="margin-top:6px;">${esc(tradeOn ? t("showroomSubTrade") : t("showroomSubPublic"))}</p>
+              <p class="muted" style="margin-top:6px;">Drag 360° to look around every room, scroll to zoom in, and click glowing floor circles to walk smoothly between rooms — powered by AI-generated 360° panoramas anchored to U2 Living's real products ($0/mo Matterport fee).</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               ${tradeOn
@@ -1116,197 +1300,66 @@
           </div>
 
           <div class="showroom-topbar">
-            <div class="showroom-tabs" role="tablist" aria-label="Walk between residential rooms">
+            <div class="showroom-tabs" role="tablist" aria-label="Walk between 360° rooms">
               ${DATA.showroomRooms.map((r, i) => `
                 <button type="button" class="showroom-tab ${i === state.showroomRoomIdx ? "active" : ""}" data-room="${i}">
                   ${i + 1}. ${esc(loc(r.name))}
                 </button>
               `).join("")}
             </div>
-            <span class="xs muted">Click glowing dots to inspect pieces · Click doorway arrows to walk room-to-room</span>
+            <span class="xs muted">🖱 Drag 360° to look around · Scroll to zoom · Click white floor circles to walk to next room</span>
           </div>
 
           <div class="showroom-wrap">
-            <!-- LEFT: Full Interactive Room View (stays visible while adding to 40HQ container!) -->
-            <div class="showroom-stage">
+            <!-- LEFT: TRUE 60 FPS GPU WebGL 360° Equirectangular Sphere -->
+            <div class="showroom-stage" id="panoStage">
+              <canvas class="pano-canvas"></canvas>
+
               <div class="showroom-hud-top">
-                <span class="showroom-hud-pill">🏠 ${esc(room.scale || loc(room.name))}</span>
+                <span class="showroom-hud-pill">🌐 360° AI Room · ${esc(room.scale || loc(room.name))}</span>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="showroom-hud-btn ${state.showroomZoom ? "active" : ""}" id="srZoomToggleBtn">
-                    ${state.showroomZoom ? "↩ Fit Full Room" : "🔍 Close-Up View"}
-                  </button>
                   ${tradeOn ? `
-                    <button type="button" class="showroom-hud-btn" data-dock-tab="container">
+                    <button type="button" class="showroom-hud-btn" id="srCbmHud" data-dock-tab="container">
                       📦 40HQ: ${qs.totalCbm.toFixed(1)}/${CBM_40HQ} CBM (${qs.fillPct}%)
                     </button>
-                  ` : `<span class="showroom-hud-pill">🔒 Public Lifestyle Mode</span>`}
+                  ` : `<span class="showroom-hud-pill">🔒 Public 360° Mode</span>`}
                 </div>
               </div>
 
-              <div class="showroom-stage-canvas" style="${zoomStyle}">
-                <img src="${esc(room.img)}" alt="${esc(loc(room.name))}">
+              <!-- 3D-Projected Spherical Hotspots & Zillow Glowing Floor Walk Rings -->
+              <div class="pano-overlay" id="panoOverlay">
                 ${room.hotspots.map((h, i) => `
                   <button type="button" class="hotspot ${i === state.showroomHotspotIdx ? "active" : ""}"
-                    style="left:${h.x}%;top:${h.y}%;" data-hotspot="${i}"
+                    data-hotspot="${i}" data-yaw="${h.yaw}" data-pitch="${h.pitch}"
                     title="${esc(tradeOn ? getProduct(h.productId).name : h.publicSeries)}"
                     aria-label="Inspect ${esc(h.publicSeries)}">
                     ${i + 1}
                   </button>
                 `).join("")}
                 ${(room.doors || []).map(d => `
-                  <button type="button" class="doorway-arrow" style="left:${d.x}%;top:${d.y}%;" data-room="${d.targetRoom}">
-                    🚪 ${esc(d.label)}
+                  <button type="button" class="zillow-floor-ring"
+                    data-walk-room="${d.targetRoom}" data-yaw="${d.yaw}" data-pitch="${d.pitch}"
+                    aria-label="${esc(d.label)}">
+                    <span class="zillow-ring-label">👣 ${esc(d.label)}</span>
+                    <span class="zillow-ring-oval"></span>
                   </button>
                 `).join("")}
               </div>
+
+              <div class="showroom-hud-bottom">
+                <div class="pano-controls">
+                  <div class="pano-compass" title="360° Compass Heading"><div class="pano-compass-needle"></div></div>
+                  <button type="button" class="pano-ctrl-btn" id="panoZoomInBtn" title="Zoom In">+</button>
+                  <button type="button" class="pano-ctrl-btn" id="panoZoomOutBtn" title="Zoom Out">−</button>
+                  <button type="button" class="pano-ctrl-btn" id="panoResetBtn" title="Reset 360° View">⟲</button>
+                </div>
+                <span class="showroom-hud-pill">↔ Drag to look 360° · Spin to find floor rings</span>
+              </div>
             </div>
 
-            <!-- RIGHT: Persistent Docked Side Menu (Piece Inspector + Live 40HQ Container & Filler!) -->
-            <aside class="showroom-dock" aria-label="Persistent Showroom Side Menu">
-              <div class="dock-tabs" role="tablist">
-                <button type="button" class="dock-tab ${state.showroomDockTab === "inspect" ? "active" : ""}" data-dock-tab="inspect">
-                  Piece Details (${state.showroomHotspotIdx + 1}/${room.hotspots.length})
-                </button>
-                <button type="button" class="dock-tab ${state.showroomDockTab === "container" ? "active" : ""}" data-dock-tab="container">
-                  ${tradeOn ? `40HQ Container (${state.quote.length})` : "🔒 40HQ Container"}
-                </button>
-              </div>
-
-              <div class="dock-body">
-                ${state.showroomDockTab === "container" ? (
-                  tradeOn ? `
-                    <div class="cbm-box" style="margin-top:0;margin-bottom:12px;">
-                      <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
-                        <span><strong>Live 40HQ Fill</strong> (68 CBM)</span>
-                        <strong>${qs.totalCbm.toFixed(1)} CBM (${qs.fillPct}%)</strong>
-                      </div>
-                      <div class="cbm-bar-track"><div class="cbm-bar-fill ${qs.overCapacity ? "over" : ""}" style="width:${qs.fillPct}%"></div></div>
-                      <div class="xs muted">${qs.overCapacity ? "Exceeds 1× 40HQ — split into 2 containers." : `${(CBM_40HQ - qs.totalCbm).toFixed(1)} CBM free · Continue walking rooms to add pieces!`}</div>
-                    </div>
-
-                    ${qs.isMultiPort ? `
-                      <div class="alert-box alert-warn" style="margin-bottom:10px;padding:9px 11px;font-size:0.75rem;">
-                        <span>⚠</span>
-                        <div><strong>Mixed Ports:</strong> FOB Shenzhen + FOB Ningbo items in one quote (~1,300 km apart).</div>
-                      </div>
-                    ` : ""}
-
-                    ${renderContainerFillerPanel(qs)}
-
-                    <div style="max-height:210px;overflow-y:auto;margin-top:10px;">
-                      ${state.quote.map((item, idx) => {
-                        const qp = getProduct(item.productId);
-                        const up = item.promoPrice != null ? item.promoPrice : getUnitPrice(qp, item.qty);
-                        return `
-                          <div class="dock-quote-mini">
-                            <div>
-                              <strong>${esc(qp.sku)}</strong> <span class="xs muted">× ${item.qty}</span>
-                              <div class="xs muted">${esc(item.swatch)} · ${(qp.cbm * item.qty).toFixed(1)} CBM</div>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:6px;">
-                              <strong>$${(up * item.qty).toLocaleString()}</strong>
-                              <button type="button" class="icon-close" style="width:22px;height:22px;font-size:0.72rem;" data-sr-q-del="${idx}" aria-label="Remove">✕</button>
-                            </div>
-                          </div>
-                        `;
-                      }).join("") || `<p class="xs muted">No pieces added yet — click any hotspot in the room.</p>`}
-                    </div>
-
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-                      <span class="xs muted">Est. FOB Total</span>
-                      <strong style="font-family:var(--font-serif);font-size:1.18rem;">$${qs.totalUsd.toLocaleString()} USD</strong>
-                    </div>
-                    <div style="display:flex;gap:8px;margin-top:10px;">
-                      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="srSubmitRfqBtn">Send RFQ to U2 Living</button>
-                      <button type="button" class="btn btn-outline btn-sm" data-action="openQuote">Full Drawer</button>
-                    </div>
-                  ` : `
-                    <div class="alert-box alert-info" style="margin-bottom:14px;">
-                      <span>🔒</span>
-                      <div><strong>Trade Member Container Builder:</strong> Sign in to add pieces directly while walking room-to-room and auto-fill unused 40HQ CBM space.</div>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" data-sr-mode="trade">Preview Trade Side Menu →</button>
-                    <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-route="apply">${esc(t("btnApply"))} →</button>
-                  `
-                ) : (
-                  tradeOn ? `
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-                      <span class="sku-code">${esc(prod.sku)}</span>
-                      <span class="badge ${prod.port === "FOB Shenzhen" ? "badge-sz" : "badge-nb"}">${esc(prod.port)}</span>
-                    </div>
-                    <div class="img-frame" style="border-radius:10px;aspect-ratio:16/9;margin-bottom:10px;">
-                      <img src="${esc(activeSwatch.img || prod.img)}" alt="${esc(prod.name)}" class="${activeSwatch.img ? "" : (prod.cropClass || "")}">
-                    </div>
-                    <h3 style="font-size:1.08rem;margin-bottom:4px;">${esc(prod.name)}</h3>
-                    <p class="xs muted">${esc(hs.materialNote || prod.tagline)}</p>
-
-                    <div style="margin-top:11px;">
-                      <div class="xs" style="font-weight:700;">Material &amp; Color: <span style="color:var(--terracotta-dark);">${esc(activeSwatch.name)}</span></div>
-                      <div class="swatch-row">
-                        ${swatches.map((sw, idx) => `
-                          <button type="button" class="swatch-pill ${idx === state.showroomSwatchIdx ? "active" : ""}" data-sr-swatch="${idx}">
-                            <span class="swatch-dot" style="background:${esc(sw.hex)};"></span>
-                            <span>${esc(sw.name)}</span>
-                          </button>
-                        `).join("")}
-                      </div>
-                    </div>
-
-                    <div style="margin-top:11px;">
-                      <div class="xs" style="font-weight:700;">Size / Configuration: <span class="muted">${esc(activeSize.dims)}</span></div>
-                      <div class="size-row">
-                        ${sizes.map((sz, idx) => `
-                          <button type="button" class="size-pill ${idx === state.showroomSizeIdx ? "active" : ""}" data-sr-size="${idx}">${esc(sz.label)}</button>
-                        `).join("")}
-                      </div>
-                    </div>
-
-                    <div class="deal-price-box" style="margin-top:12px;padding:10px 12px;">
-                      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                        <div>
-                          <span class="xs muted">Tier 2 FOB · </span>
-                          <strong style="font-family:var(--font-serif);font-size:1.3rem;color:var(--terracotta-dark);">$${unitFob}</strong>
-                          <span class="xs muted">/unit</span>
-                        </div>
-                        <span class="xs"><strong>${activeSize.cbm} CBM</strong> · ${activeSize.load40hq}/40HQ</span>
-                      </div>
-                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #EAE0D2;">
-                        <div class="qty-ctrl">
-                          <button type="button" class="qty-btn" data-sr-qty-delta="-5" aria-label="Decrease">−</button>
-                          <input type="text" class="qty-num" value="${addQty}" readonly aria-label="Qty">
-                          <button type="button" class="qty-btn" data-sr-qty-delta="5" aria-label="Increase">+</button>
-                        </div>
-                        <div class="xs" style="text-align:right;">
-                          <strong>${addCbm} CBM</strong> · $${(unitFob * addQty).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px;">
-                      <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="srAddContainerBtn">
-                        + Add ${addQty} pcs to 40HQ Container (Stay in Room)
-                      </button>
-                      <div style="display:flex;gap:7px;">
-                        <button type="button" class="btn btn-sage btn-sm" style="flex:1;" id="srContactSalesBtn">Contact U2 Living</button>
-                        <button type="button" class="btn btn-outline btn-sm" data-route="product" data-product="${prod.id}">Full Specs</button>
-                      </div>
-                    </div>
-                  ` : `
-                    <span class="badge badge-terracotta" style="margin-bottom:8px;">Hotspot #${state.showroomHotspotIdx + 1} · ${esc(loc(room.name))}</span>
-                    <h3 style="margin-bottom:6px;">${esc(hs.publicSeries)}</h3>
-                    <p class="small muted">Walk freely through standard residential spaces styled with U2 Living collections. Exact SKU codes, material swatches, dimensions, and FOB pricing stay protected for approved trade members.</p>
-                    <div class="alert-box alert-info" style="margin-top:12px;">
-                      <span>🔒</span>
-                      <div>Approved trade members unlock <strong>close-up material &amp; color switchers, multi-size CBM specs, Contact U2 Living, and live 40HQ container building</strong> right in this side panel.</div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-                      <button type="button" class="btn btn-primary btn-sm" data-sr-mode="trade">Preview Trade Side Menu Live →</button>
-                      <button type="button" class="btn btn-dark btn-sm" data-route="apply">${esc(t("btnApply"))} (2 Min) →</button>
-                      <button type="button" class="btn btn-outline btn-sm" data-action="openOtp">${esc(t("btnSignIn"))}</button>
-                    </div>
-                  `
-                )}
-              </div>
+            <!-- RIGHT: Persistent Docked Side Menu (Updates with ZERO WebGL reset!) -->
+            <aside class="showroom-dock" id="showroomDock" aria-label="Persistent Showroom Side Menu">
+              ${renderShowroomDockInner()}
             </aside>
           </div>
         </div>
@@ -2564,6 +2617,7 @@
   function renderAll() {
     stopCarouselTimer();
     stopVideoTimer();
+    destroyPanoViewer();
     renderDemoBar();
     renderHeader();
 
@@ -2572,7 +2626,7 @@
       case "home": app.innerHTML = renderHome(); bindCarouselSwipe(); break;
       case "collections": app.innerHTML = renderCollections(); updateTradeGrid(); break;
       case "product": app.innerHTML = renderProductDetail(); updatePdpCalc(); break;
-      case "showroom": app.innerHTML = renderShowroom(); break;
+      case "showroom": app.innerHTML = renderShowroom(); mountPanoViewer(); break;
       case "factory": app.innerHTML = renderFactory(); break;
       case "about": app.innerHTML = renderAbout(); break;
       case "contact": app.innerHTML = renderContact(); break;
@@ -2772,7 +2826,8 @@
       else state.quote.push({ productId: fid, qty: fqty, swatch: fp.swatches[0] });
       renderHeader();
       renderQuoteDrawer();
-      if (state.route === "portal" || state.route === "showroom") renderAll();
+      if (state.route === "portal") renderAll();
+      if (state.route === "showroom") refreshShowroomDockOnly();
       showToast(`Container-Filler added: +${fqty} × ${fp.sku} (${(fqty * fp.cbm).toFixed(1)} CBM)!`);
       return;
     }
@@ -2931,11 +2986,30 @@
       return;
     }
 
-    // Virtual Model Residence Showroom Controls (Walkthrough, Zoom, Swatch/Size, Persistent Container Side Menu!)
+    // TRUE 360° Virtual Showroom Controls (Zillow Floor Walk Rings, 3D Look-To, Zero-Flicker Side Menu!)
+    if (target.dataset.walkRoom != null) {
+      const nextIdx = parseInt(target.dataset.walkRoom, 10);
+      const y = parseFloat(target.dataset.yaw) || 0;
+      const p = parseFloat(target.dataset.pitch) || -18;
+      if (state.panoViewer) {
+        state.panoViewer.walkTo(y, p, () => {
+          state.showroomRoomIdx = nextIdx;
+          state.showroomHotspotIdx = 0;
+          state.showroomSwatchIdx = 0;
+          state.showroomSizeIdx = 0;
+          state.showroomQty = null;
+          renderAll();
+        });
+      } else {
+        state.showroomRoomIdx = nextIdx;
+        state.showroomHotspotIdx = 0;
+        renderAll();
+      }
+      return;
+    }
     if (target.dataset.room != null) {
       state.showroomRoomIdx = parseInt(target.dataset.room, 10);
       state.showroomHotspotIdx = 0;
-      state.showroomZoom = false;
       state.showroomSwatchIdx = 0;
       state.showroomSizeIdx = 0;
       state.showroomQty = null;
@@ -2948,33 +3022,34 @@
       state.showroomSizeIdx = 0;
       state.showroomQty = null;
       state.showroomDockTab = "inspect";
-      renderAll();
+      const room = DATA.showroomRooms[state.showroomRoomIdx] || DATA.showroomRooms[0];
+      const hs = room.hotspots[state.showroomHotspotIdx];
+      if (state.panoViewer && hs) state.panoViewer.lookTo(hs.yaw, hs.pitch, 54);
+      refreshShowroomDockOnly();
       return;
     }
+    if (target.id === "panoZoomInBtn") { if (state.panoViewer) state.panoViewer.zoomBy(-12); return; }
+    if (target.id === "panoZoomOutBtn") { if (state.panoViewer) state.panoViewer.zoomBy(12); return; }
+    if (target.id === "panoResetBtn") { if (state.panoViewer) state.panoViewer.resetView(); return; }
     if (target.dataset.dockTab) {
       state.showroomDockTab = target.dataset.dockTab;
-      renderAll();
+      refreshShowroomDockOnly();
       return;
     }
     if (target.dataset.srMode) {
       state.mode = target.dataset.srMode;
       renderAll();
-      showToast(state.mode === "trade" ? "Trade Member Side Menu Unlocked in Virtual Showroom" : "Switched Showroom to Public Preview");
-      return;
-    }
-    if (target.id === "srZoomToggleBtn") {
-      state.showroomZoom = !state.showroomZoom;
-      renderAll();
+      showToast(state.mode === "trade" ? "Trade Member Side Menu Unlocked in 360° Showroom" : "Switched 360° Showroom to Public Preview");
       return;
     }
     if (target.dataset.srSwatch != null) {
       state.showroomSwatchIdx = parseInt(target.dataset.srSwatch, 10);
-      renderAll();
+      refreshShowroomDockOnly();
       return;
     }
     if (target.dataset.srSize != null) {
       state.showroomSizeIdx = parseInt(target.dataset.srSize, 10);
-      renderAll();
+      refreshShowroomDockOnly();
       return;
     }
     if (target.dataset.srQtyDelta != null) {
@@ -2983,7 +3058,7 @@
       const prod = getProduct(hs.productId);
       const cur = state.showroomQty != null ? state.showroomQty : prod.moq;
       state.showroomQty = Math.max(1, cur + parseInt(target.dataset.srQtyDelta, 10));
-      renderAll();
+      refreshShowroomDockOnly();
       return;
     }
     if (target.id === "srAddContainerBtn") {
@@ -3001,8 +3076,8 @@
       if (existing) existing.qty += qty;
       else state.quote.push({ productId: prod.id, qty, swatch: label, promoPrice: sz.priceDelta ? unitFob : undefined });
       state.showroomDockTab = "container";
-      renderAll();
-      showToast(`Added ${qty} × ${prod.sku} (${sz.label}) — keep walking rooms!`);
+      refreshShowroomDockOnly();
+      showToast(`Added ${qty} × ${prod.sku} (${sz.label}) — keep exploring 360°!`);
       return;
     }
     if (target.id === "srContactSalesBtn") {
@@ -3018,11 +3093,11 @@
     }
     if (target.dataset.srQDel != null) {
       state.quote.splice(parseInt(target.dataset.srQDel, 10), 1);
-      renderAll();
+      refreshShowroomDockOnly();
       return;
     }
     if (target.id === "srSubmitRfqBtn") {
-      showToast("Draft 40HQ RFQ submitted to U2 Living from Virtual Showroom!");
+      showToast("Draft 40HQ RFQ submitted to U2 Living from 360° Showroom!");
       return;
     }
 
