@@ -220,8 +220,8 @@
 
   function setMode(newMode) {
     state.mode = newMode;
-    if (!isTrade() && (state.route === "portal" || state.route === "product")) {
-      state.route = "collections";
+    if (!isTrade() && (state.route === "portal" || state.route === "product" || state.route === "fair" || state.route === "linkedin-video")) {
+      state.route = "home";
     }
     renderAll();
     const labelMap = {
@@ -322,9 +322,14 @@
             <span class="badge ${b.cls}">${esc(b.badge)}</span>
             <span>${esc(b.text)}</span>
           </div>
-          ${!isTrade()
-            ? `<button type="button" class="btn btn-outline btn-sm" data-mode="trade">Preview Trade View →</button>`
-            : `<button type="button" class="btn btn-outline btn-sm" data-mode="public-a">Switch to Public View</button>`}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${!isTrade() && state.route === "home"
+              ? `<button type="button" class="btn btn-outline btn-sm" id="jumpShowcaseBtn">Compare A/B/C Cards ↓</button>`
+              : ""}
+            ${!isTrade()
+              ? `<button type="button" class="btn btn-outline btn-sm" data-mode="trade">Preview Trade View →</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" data-mode="public-a">Switch to Public View</button>`}
+          </div>
         </div>
       `;
     }
@@ -647,6 +652,29 @@
   function renderHome() {
     const slides = DATA.heroSlides;
     const isEditorial = state.mode === "public-c";
+    const isMoodB = state.mode === "public-b";
+
+    // Distinct Slide 1 hero framing across Public Option A / Option B / Option C so the difference is unmistakable above the fold!
+    const heroSlide1Override = {
+      "public-a": {
+        chip: "Option A · Collection Series",
+        chipCls: "",
+        title: null,
+        body: null
+      },
+      "public-b": {
+        chip: "Option B · Room Moods Only (Zero Collection Names)",
+        chipCls: "chip-b",
+        title: "Curated Residential & Hospitality Spaces.",
+        body: "Multi-piece room installations showing aesthetic fit and material quality — zero collection names, SKU codes, or individual product details exposed publicly."
+      },
+      "public-c": {
+        chip: "Option C · Dark Editorial Craft",
+        chipCls: "chip-c",
+        title: "Material Discipline & Architectural Craft.",
+        body: "Deliberate dark-editorial presentation focused on tactile weaves, mineral surfaces, and audited craftsmanship — maximum design protection for trade partners."
+      }
+    }[state.mode] || null;
 
     const sectionTitleMap = {
       "public-a": { eyebrow: "Option A · Collection Series Preview", title: "Signature Collection Series", sub: "Collection-level atmosphere only — zero SKU numbers, feature lists, materials, dimensions, or pricing exposed publicly." },
@@ -660,18 +688,23 @@
       <!-- Swipable Hero Carousel Banner (Slides 1-3: Scale-Locked Live-Action Human Brand Films!) -->
       <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Featured U2 Living Collections">
         <div class="carousel-track" id="carouselTrack" style="transform:translateX(-${state.slideIndex * 100}%);">
-          ${slides.map((s, idx) => `
-            <div class="carousel-slide ${isEditorial ? "editorial-mood" : ""}" aria-hidden="${idx !== state.slideIndex}">
+          ${slides.map((s, idx) => {
+            const ov = (idx === 0 && heroSlide1Override) ? heroSlide1Override : null;
+            const slideTitle = (ov && ov.title) ? ov.title : loc(s.title);
+            const slideBody = (ov && ov.body) ? ov.body : loc(s.body);
+            return `
+            <div class="carousel-slide ${isEditorial ? "editorial-mood" : ""} ${isMoodB ? "mood-b-frame" : ""}" aria-hidden="${idx !== state.slideIndex}">
               ${s.video
                 ? `<video ${idx === state.slideIndex ? "autoplay" : ""} muted loop playsinline preload="${idx === 0 ? "auto" : "metadata"}" poster="${esc(s.img)}" aria-hidden="true"><source src="${esc(s.video)}" type="video/mp4"></video><span class="hero-film-badge"><span class="hero-film-dot"></span>${esc(s.videoBadge || "Live Mood Film · AI Demo")}</span>`
-                : `<img src="${esc(s.img)}" alt="${esc(loc(s.title))}" ${idx === 0 ? "" : 'loading="lazy"'}>`}
+                : `<img src="${esc(s.img)}" alt="${esc(slideTitle)}" ${idx === 0 ? "" : 'loading="lazy"'}>`}
               <div class="carousel-scrim"></div>
               <div class="carousel-content">
                 <div class="container">
                   <div class="carousel-copy">
+                    ${ov && !state.demoBarHidden ? `<div class="hero-mode-chip ${ov.chipCls}">${esc(ov.chip)}</div>` : ""}
                     <div class="eyebrow eyebrow-light">${esc(loc(s.eyebrow))}</div>
-                    <h1>${esc(loc(s.title))}</h1>
-                    <p>${esc(loc(s.body))}</p>
+                    <h1>${esc(slideTitle)}</h1>
+                    <p>${esc(slideBody)}</p>
                     <div class="carousel-ctas">
                       <button type="button" class="btn btn-primary btn-lg" ${s.cta1.route ? `data-route="${s.cta1.route}"` : ""} ${s.cta1.cat ? `data-cat="${s.cta1.cat}"` : ""}>${esc(loc(s.cta1.label))} →</button>
                       <button type="button" class="btn btn-ghost-light btn-lg" ${s.cta2.action ? `data-action="${s.cta2.action}"` : `data-route="${s.cta2.route}"`}>${esc(loc(s.cta2.label))}</button>
@@ -680,7 +713,8 @@
                 </div>
               </div>
             </div>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
         <div class="carousel-controls">
           <div class="carousel-controls-inner">
@@ -698,7 +732,7 @@
       </section>
 
       <!-- 4-Stat Trust Band -->
-      <section class="stats-band" aria-label="Key trade credentials">
+      <section class="stats-band ${isEditorial ? "stats-dark" : ""}" aria-label="Key trade credentials">
         <div class="container stats-grid">
           ${t("stats").map(stItem => `
             <div class="stat-item">
@@ -739,7 +773,7 @@
       </section>
 
       <!-- Mode-Specific Showcase (Public Options A/B/C OR Trade Featured SKUs) -->
-      <section class="section ${isEditorial ? "section-dark" : "section-warm"}">
+      <section class="section ${isEditorial ? "section-dark" : "section-warm"}" id="publicShowcaseSection">
         <div class="container">
           <div class="section-head">
             <div class="section-head-copy">
@@ -2732,6 +2766,11 @@
       return;
     }
     if (target.dataset.addQuote) { addToQuote(target.dataset.addQuote); return; }
+    if (target.id === "jumpShowcaseBtn") {
+      const el = document.getElementById("publicShowcaseSection");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (target.dataset.dealsLayer) {
       state.mode = target.dataset.dealsLayer;
       renderAll();
@@ -3232,7 +3271,9 @@
     state.demoBarHidden = true;
     state.carouselPaused = true;
     const presets = {
-      "home-a": () => { state.mode = "public-a"; state.route = "home"; },
+      "home-a": () => { state.mode = "public-a"; state.route = "home"; state.demoBarHidden = false; },
+      "home-b": () => { state.mode = "public-b"; state.route = "home"; state.demoBarHidden = false; },
+      "home-c": () => { state.mode = "public-c"; state.route = "home"; state.demoBarHidden = false; },
       "col-a": () => { state.mode = "public-a"; state.route = "collections"; },
       "col-b": () => { state.mode = "public-b"; state.route = "collections"; },
       "col-c": () => { state.mode = "public-c"; state.route = "collections"; },

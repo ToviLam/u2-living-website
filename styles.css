@@ -250,8 +250,28 @@ p:last-child { margin-bottom: 0; }
   filter: brightness(0.48) contrast(1.08); transform: scale(1.08);
 }
 .carousel-slide.editorial-mood video {
-  filter: brightness(0.82) contrast(1.04);
+  filter: brightness(0.62) contrast(1.14) saturate(0.86);
 }
+.carousel-slide.editorial-mood .carousel-scrim {
+  background: linear-gradient(95deg, rgba(10,9,8,0.88) 0%, rgba(12,11,10,0.62) 44%, rgba(12,11,10,0.26) 100%) !important;
+}
+.carousel-slide.mood-b-frame video {
+  filter: brightness(0.92) sepia(0.08) saturate(0.94);
+}
+.hero-mode-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  background: rgba(180, 85, 62, 0.9); color: #FFF;
+}
+.hero-mode-chip.chip-b { background: rgba(246, 242, 236, 0.92); color: var(--ink-espresso); }
+.hero-mode-chip.chip-c { background: rgba(23, 21, 19, 0.88); color: #E2C69E; border: 1px solid rgba(226,198,158,0.45); }
+.stats-band.stats-dark {
+  background: #171513; border-bottom-color: #2E2924;
+}
+.stats-band.stats-dark .stat-item { border-left-color: #2E2924; }
+.stats-band.stats-dark .stat-num { color: #F6F2EC; }
+.stats-band.stats-dark .stat-label { color: #B7ADA0; }
 .hero-film-badge {
   position: absolute; top: 18px; right: 24px; z-index: 6;
   display: inline-flex; align-items: center; gap: 6px;
