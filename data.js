@@ -892,25 +892,25 @@ window.U2_DATA = {
     }
   ],
 
-  // TRUE 360° INTERACTIVE VIRTUAL SHOWROOM (AI-Generated 2K Equirectangular Spheres + Zillow Floor Rings + Persistent Side Menu)
+  // TRUE 360° INTERACTIVE VIRTUAL SHOWROOM — OPTION B (1 Unified Residence, Clean Doors/Hallways, 100% Real U2 Products Only!)
   showroomRooms: [
     {
       id: "room-living",
       panoKey: "living",
-      initYaw: 10,
+      initYaw: 16,
       initPitch: -12,
       initFov: 84,
       name: { en: "Living Room", "zh-Hant": "客廳空間", "zh-Hans": "客厅空间" },
       scale: "360° Living Space · 5.2m × 4.6m",
       img: "assets/pano-living-360.jpg",
       doors: [
-        { yaw: 50, pitch: -28, targetRoom: 1, label: "Walk to Dining Room" },
-        { yaw: 146, pitch: -24, targetRoom: 1, label: "Enter Dining Archway" },
-        { yaw: -98, pitch: -22, targetRoom: 2, label: "Walk to Master Bedroom" }
+        { yaw: 52, pitch: -14, targetRoom: 1, label: "Enter Dining Room" },
+        { yaw: 108, pitch: -22, targetRoom: 3, label: "Step Out to Terrace" },
+        { yaw: -115, pitch: -18, targetRoom: 2, label: "Walk to Master Bedroom" }
       ],
       hotspots: [
         {
-          yaw: 0, pitch: -18, productId: "bono-302",
+          yaw: -14, pitch: -18, productId: "bono-302",
           publicSeries: "Dawson & Bono Modular Living",
           materialNote: "Heavyweight 520gsm performance bouclé & stain-guard suede · Kiln-dried FSC frame",
           swatches: [
@@ -926,11 +926,11 @@ window.U2_DATA = {
           ]
         },
         {
-          yaw: -36, pitch: -20, productId: "bono-306",
-          publicSeries: "Bono Motion Swivel Series",
+          yaw: 68, pitch: -20, productId: "bono-306",
+          publicSeries: "Bono Motion Swivel Recliner",
           materialNote: "360° ball-bearing swivel base · 25,000-cycle tested mechanism · Performance chenille",
           swatches: [
-            { name: "Ochre Chenille", hex: "#C89535" },
+            { name: "Ochre Chenille", hex: "#C89535", img: "assets/recliner-mustard.webp" },
             { name: "Slate Grey", hex: "#596068" },
             { name: "Warm Ivory", hex: "#EAE3D8" },
             { name: "Espresso", hex: "#4C3B31" }
@@ -940,20 +940,6 @@ window.U2_DATA = {
             { label: "Single Power USB-C", dims: "92 × 96 × 101 cm", cbm: 0.50, load40hq: 132, priceDelta: 24 },
             { label: "2-Seater Console", dims: "184 × 96 × 101 cm", cbm: 0.94, load40hq: 70, priceDelta: 145 }
           ]
-        },
-        {
-          yaw: 38, pitch: -20, productId: "euroline-rc",
-          publicSeries: "Euroline Accent Seating",
-          materialNote: "Bentwood ash arm frame · Stain-resistant microfiber · Compact KD carton",
-          swatches: [
-            { name: "Mocha Microfiber", hex: "#6F5B4B" },
-            { name: "Graphite", hex: "#484B4E" },
-            { name: "Sandstone", hex: "#C7B9A5" }
-          ],
-          sizes: [
-            { label: "Manual Side-Lever", dims: "84 × 91 × 103 cm", cbm: 0.42, load40hq: 158, priceDelta: 0 },
-            { label: "Power Motion + Headrest", dims: "84 × 91 × 103 cm", cbm: 0.45, load40hq: 148, priceDelta: 28 }
-          ]
         }
       ]
     },
@@ -962,22 +948,22 @@ window.U2_DATA = {
       panoKey: "dining",
       initYaw: 0,
       initPitch: -12,
-      initFov: 76,
+      initFov: 80,
       name: { en: "Dining Room", "zh-Hant": "餐廳空間", "zh-Hans": "餐厅空间" },
       scale: "360° Dining Space · 4.5m × 3.8m",
       img: "assets/pano-dining-360.jpg",
       doors: [
-        { yaw: -132, pitch: -22, targetRoom: 0, label: "Walk to Living Room" },
-        { yaw: -78, pitch: -22, targetRoom: 2, label: "Walk to Master Bedroom" },
-        { yaw: 96, pitch: -20, targetRoom: 3, label: "Step Out to Terrace" }
+        { yaw: -130, pitch: -22, targetRoom: 0, label: "Return to Living Room" },
+        { yaw: -97, pitch: -20, targetRoom: 2, label: "Walk to Master Bedroom" },
+        { yaw: 79, pitch: -22, targetRoom: 3, label: "Step Out to Terrace" }
       ],
       hotspots: [
         {
           yaw: 0, pitch: -18, productId: "solis-180",
-          publicSeries: "Solis Stone Dining Series",
-          materialNote: "12mm Carrara-vein sintered stone (heat & scratch proof) · Matte black steel X-base",
+          publicSeries: "Solis Sintered Stone Dining Set (1+4)",
+          materialNote: "12mm Carrara-vein sintered stone (heat & scratch proof) · Matte black steel X-base · 4 ribbed velvet chairs",
           swatches: [
-            { name: "Carrara / Terracotta Velvet", hex: "#A84A35" },
+            { name: "Carrara / Terracotta Velvet", hex: "#A84A35", img: "assets/dining-terracotta.webp" },
             { name: "Carrara / Emerald Velvet", hex: "#2F5E4E" },
             { name: "Carrara / Warm Sand", hex: "#CFC2AE" }
           ],
@@ -986,55 +972,29 @@ window.U2_DATA = {
             { label: "180cm Set (1+4)", dims: "180 × 90 × 75 cm", cbm: 0.68, load40hq: 98, priceDelta: 0 },
             { label: "200cm Set (1+6)", dims: "200 × 95 × 75 cm", cbm: 0.84, load40hq: 80, priceDelta: 68 }
           ]
-        },
-        {
-          yaw: 46, pitch: -24, productId: "mari-120",
-          publicSeries: "Mari Round Dining Series",
-          materialNote: "Sintered stone round tabletop · Powder-coated frame · High-density foam seating",
-          swatches: [
-            { name: "White Marble / Dove Grey", hex: "#B9B5AE" },
-            { name: "White Marble / Espresso", hex: "#4D3D33" }
-          ],
-          sizes: [
-            { label: "Ø120cm Round (1+4)", dims: "Ø120 × 75 cm", cbm: 0.56, load40hq: 120, priceDelta: 0 },
-            { label: "Ø135cm Round (1+6)", dims: "Ø135 × 75 cm", cbm: 0.70, load40hq: 96, priceDelta: 46 }
-          ]
-        },
-        {
-          yaw: -44, pitch: -24, productId: "verona-ext",
-          publicSeries: "Verona Architectural Oak",
-          materialNote: "FSC white-oak veneer top · Smooth butterfly extension rail · Curved dining chairs",
-          swatches: [
-            { name: "Natural Oak / Cream", hex: "#D6C2A3" },
-            { name: "Smoked Walnut / Charcoal", hex: "#5C4738" }
-          ],
-          sizes: [
-            { label: "Ø135cm Standard", dims: "Ø135 × 75 cm", cbm: 0.62, load40hq: 108, priceDelta: 0 },
-            { label: "180cm Extendable", dims: "135–180 × 95 × 75 cm", cbm: 0.74, load40hq: 90, priceDelta: 38 }
-          ]
         }
       ]
     },
     {
       id: "room-bedroom",
       panoKey: "bedroom",
-      initYaw: -10,
+      initYaw: 0,
       initPitch: -10,
-      initFov: 76,
+      initFov: 80,
       name: { en: "Master Bedroom", "zh-Hant": "主臥室空間", "zh-Hans": "主卧室空间" },
       scale: "360° Master Suite · 4.8m × 4.2m",
       img: "assets/pano-bedroom-360.jpg",
       doors: [
-        { yaw: -158, pitch: -22, targetRoom: 1, label: "Walk to Dining Room" },
-        { yaw: 146, pitch: -22, targetRoom: 3, label: "Step Out to Terrace" }
+        { yaw: -140, pitch: -22, targetRoom: 1, label: "Return to Dining Room" },
+        { yaw: 148, pitch: -22, targetRoom: 3, label: "Step Out to Terrace" }
       ],
       hotspots: [
         {
-          yaw: -14, pitch: -16, productId: "agata-bed",
-          publicSeries: "U2 Italia Upholstered Suite",
-          materialNote: "Soft-touch matte leatherette headboard · E1-grade laminated millwork · Soft-close rails",
+          yaw: 0, pitch: -10, productId: "agata-bed",
+          publicSeries: "U2 Italia Agata Upholstered Suite (5-Pc)",
+          materialNote: "Soft-touch matte leatherette headboard · E1-grade oak millwork · 6-drawer dresser & mirrored wardrobe",
           swatches: [
-            { name: "Warm Cashmere Oak", hex: "#CBBBA7" },
+            { name: "Warm Cashmere Oak", hex: "#CBBBA7", img: "assets/bed-agata.webp" },
             { name: "Silver Ash Grey", hex: "#A8A6A2" }
           ],
           sizes: [
@@ -1044,21 +1004,8 @@ window.U2_DATA = {
           ]
         },
         {
-          yaw: 68, pitch: -6, productId: "alabama-01",
-          publicSeries: "U2 Italia Architectural Millwork",
-          materialNote: "Integrated warm-LED panel headboard · Scratch-resistant melamine finish · KD flat-pack",
-          swatches: [
-            { name: "Sonoma Oak / Slate", hex: "#B9A58B" },
-            { name: "Walnut / Charcoal", hex: "#5A4639" }
-          ],
-          sizes: [
-            { label: "Queen Suite", dims: "Headboard 265 cm · Bed 160 cm", cbm: 1.18, load40hq: 56, priceDelta: -25 },
-            { label: "King Suite", dims: "Headboard 290 cm · Bed 180 cm", cbm: 1.28, load40hq: 52, priceDelta: 0 }
-          ]
-        },
-        {
-          yaw: -94, pitch: -18, productId: "bm-25-q",
-          publicSeries: "SleepMaster Comfort System",
+          yaw: -2, pitch: -24, productId: "bm-25-q",
+          publicSeries: "SleepMaster Roller-in-Box Mattress",
           materialNote: "Vacuum-rolled pocket-spring mattress · Breathable knitted bamboo cover · High 40HQ density",
           swatches: [
             { name: "Ivory Bamboo Knit", hex: "#EFECE4" },
@@ -1074,24 +1021,24 @@ window.U2_DATA = {
     {
       id: "room-outdoor",
       panoKey: "outdoor",
-      initYaw: 0,
+      initYaw: 14,
       initPitch: -12,
-      initFov: 76,
+      initFov: 84,
       name: { en: "Outdoor Terrace", "zh-Hant": "戶外露台空間", "zh-Hans": "户外露台空间" },
       scale: "360° Resort Terrace · 6.0m × 4.5m",
       img: "assets/pano-outdoor-360.jpg",
       doors: [
-        { yaw: -68, pitch: -18, targetRoom: 0, label: "Enter Living Room" },
-        { yaw: -130, pitch: -20, targetRoom: 1, label: "Enter Dining Room" }
+        { yaw: -112, pitch: -18, targetRoom: 0, label: "Enter Living Room" },
+        { yaw: -43, pitch: -18, targetRoom: 1, label: "Enter Dining Room" }
       ],
       hotspots: [
         {
-          yaw: 0, pitch: -14, productId: "ptxd-1215",
+          yaw: 0, pitch: -20, productId: "ptxd-1215",
           publicSeries: "U2 Outdoor Curved Resort Lounge",
           materialNote: "2,000-hr UV-tested PE rattan · Rust-proof aluminum frame · Quick-dry hydrophobic cushions",
           swatches: [
-            { name: "Espresso Weave / Cream", hex: "#5A4232" },
-            { name: "Mixed Grey Rattan", hex: "#7C7974" }
+            { name: "Espresso Weave / Cream", hex: "#5A4232", img: "assets/outdoor-curved-lounge.webp" },
+            { name: "Mixed Grey Rattan", hex: "#7C7974", img: "assets/outdoor-ptxd1215.webp" }
           ],
           sizes: [
             { label: "4-Pc Balcony Set", dims: "Sofa + 2 Chairs + Table", cbm: 0.44, load40hq: 152, priceDelta: 0 },
@@ -1099,29 +1046,16 @@ window.U2_DATA = {
           ]
         },
         {
-          yaw: 62, pitch: -24, productId: "pod-09",
-          publicSeries: "U2 Outdoor Signature Hanging Pod",
+          yaw: 140, pitch: -14, productId: "pod-09",
+          publicSeries: "U2 Outdoor Hanging Egg Pod Chair",
           materialNote: "Powder-coated steel C-stand · Hand-woven open PE basket · Nested KD pack",
           swatches: [
-            { name: "Espresso / Mist Grey", hex: "#4D3B2E" },
+            { name: "Espresso / Mist Grey", hex: "#4D3B2E", img: "assets/outdoor-pod.webp" },
             { name: "Natural Sand / Ivory", hex: "#C5AE8D" }
           ],
           sizes: [
             { label: "Single Hanging Pod", dims: "105 × 105 × 195 cm", cbm: 0.34, load40hq: 196, priceDelta: 0 },
             { label: "Double Resort Pod", dims: "136 × 108 × 198 cm", cbm: 0.52, load40hq: 128, priceDelta: 48 }
-          ]
-        },
-        {
-          yaw: -56, pitch: -24, productId: "nordic-push",
-          publicSeries: "Terrace Accent Lounge Chair",
-          materialNote: "Compact KD frame · All-weather performance upholstery · Ideal container-filler piece",
-          swatches: [
-            { name: "Teal Weather-Linen", hex: "#3D6E70" },
-            { name: "Warm Sand", hex: "#C9BCA8" },
-            { name: "Ochre Accent", hex: "#C48F36" }
-          ],
-          sizes: [
-            { label: "Single Lounge Chair", dims: "74 × 85 × 100 cm", cbm: 0.30, load40hq: 224, priceDelta: 0 }
           ]
         }
       ]
